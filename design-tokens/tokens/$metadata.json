@@ -2,15 +2,21 @@
   "tokenSetOrder": [
     "brand/sonar/base",
     "brand/sonar/colors",
+    "brand/sonar-27/base",
+    "brand/sonar-27/colors",
     "brand/gitar/base",
     "brand/gitar/colors",
     "modes/sonar/light",
     "modes/sonar/dark",
+    "modes/sonar-27/light",
+    "modes/sonar-27/dark",
     "modes/gitar/light",
     "modes/gitar/dark",
     "component/base",
     "component/sonar/light",
     "component/sonar/dark",
+    "component/sonar-27/light",
+    "component/sonar-27/dark",
     "component/gitar/light",
     "component/gitar/dark"
   ]
