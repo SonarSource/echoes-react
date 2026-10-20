@@ -26,6 +26,32 @@
     "$figmaStyleReferences": {}
   },
   {
+    "id": "sonar-27-light",
+    "name": "Sonar 27 Light",
+    "group": "Theme",
+    "selectedTokenSets": {
+      "modes/sonar-27/light": "enabled",
+      "component/sonar-27/light": "enabled",
+      "component/base": "enabled",
+      "brand/sonar-27/base": "enabled",
+      "brand/sonar-27/colors": "source"
+    },
+    "$figmaStyleReferences": {}
+  },
+  {
+    "id": "sonar-27-dark",
+    "name": "Sonar 27 Dark",
+    "group": "Theme",
+    "selectedTokenSets": {
+      "modes/sonar-27/dark": "enabled",
+      "component/sonar-27/dark": "enabled",
+      "component/base": "enabled",
+      "brand/sonar-27/base": "enabled",
+      "brand/sonar-27/colors": "source"
+    },
+    "$figmaStyleReferences": {}
+  },
+  {
     "id": "gitar-light",
     "name": "Gitar Light",
     "group": "Theme",
