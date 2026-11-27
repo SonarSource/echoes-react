@@ -21,13 +21,13 @@
 import { css, Global } from '@emotion/react';
 import styled from '@emotion/styled';
 import { Select as MantineSelect, SelectProps as MantineSelectProps } from '@mantine/core';
-import { forwardRef, ReactNode, useContext, useEffect, useId } from 'react';
-import { useIntl } from 'react-intl';
+import { forwardRef, ReactNode, useCallback, useContext, useEffect, useId } from 'react';
+import { FormattedMessage, FormattedTimeParts, useIntl } from 'react-intl';
 import { PortalContext } from '~common/components/PortalContext';
 import { isDefined, isStringDefined } from '~common/helpers/types';
 import { useForwardedRefWithState } from '~common/helpers/useForwardedRef';
 import { PropsWithLabels, TextNodeOptional } from '~types/utils';
-import { IconChevronDown, IconX, Spinner } from '..';
+import { ButtonIcon, IconChevronDown, IconX, Spinner } from '..';
 import {
   type ValidationProps,
   FormField,
@@ -40,6 +40,8 @@ import { SelectData, SelectHighlight, SelectOption, SelectOptionType } from './S
 import { SelectFilterFunction, useSelectOptionFilter } from './useSelectOptionFilter';
 
 import { cssVar } from '~utils/design-tokens';
+import { SearchInputClearButton } from '../search-input/SearchInputClearButton';
+import { rollupVersion } from 'vite';
 
 type FormFieldPropsSubset = Pick<FormFieldProps, 'helpToggletipProps' | 'width'>;
 
@@ -115,26 +117,12 @@ export const SelectBase = forwardRef<HTMLInputElement, PropsWithLabels<SelectBas
       hasValidationMessage: Boolean(messageValid || messageInvalid),
     });
 
-    // Mantine's `InputClearButtonProps` type no longer includes `icon`, but it is still forwarded
-    // to the underlying `CloseButton`. Typing it as a variable (not a fresh literal) lets us pass it.
-    const clearButtonProps: MantineSelectProps['clearButtonProps'] & { icon?: ReactNode } =
-      isClearable
-        ? {
-            'aria-label': intl.formatMessage({
-              id: 'select.clear',
-              defaultMessage: 'Clear select field',
-              description:
-                'Screen reader-only text to indicate that the select field can be cleared with a button',
-            }),
-            className: 'echoes-select-close-button',
-            icon: <IconX />,
-          }
-        : {};
+    const clearable = isClearable && isStringDefined(selectProps.value);
 
-    const rightSection = getSelectRightSection({
-      hasValue: isStringDefined(selectProps.value),
-      isLoading,
-      isClearable,
+    const defaultLabelNotFound = intl.formatMessage({
+      id: 'select.not_results',
+      defaultMessage: 'No results',
+      description: 'Label indicating no option matches the search query',
     });
 
     useEffect(() => {
@@ -169,8 +157,7 @@ export const SelectBase = forwardRef<HTMLInputElement, PropsWithLabels<SelectBas
               ? { ...SELECT_CLASSNAMES, dropdown: 'echoes-select-dropdown-auto-width' }
               : SELECT_CLASSNAMES
           }
-          clearButtonProps={clearButtonProps}
-          clearable={isClearable && !isLoading}
+          clearable={false}
           comboboxProps={{
             // Mantine 8 hides the dropdown when its target is considered detached, which also
             // happens in environments without layout (e.g. jsdom). We keep the Mantine 7 behavior.
@@ -189,7 +176,7 @@ export const SelectBase = forwardRef<HTMLInputElement, PropsWithLabels<SelectBas
           label={label}
           labelProps={SELECT_LABEL_PROPS}
           leftSection={valueIcon}
-          nothingFoundMessage={labelNotFound}
+          nothingFoundMessage={isLoading ? undefined : (labelNotFound ?? defaultLabelNotFound)}
           // Mantine 9 types the option as nullable (it is `null` when the value is cleared or
           // deselected), but our public `onChange` signature has always promised a `SelectOption`.
           onChange={onChange as MantineSelectProps['onChange']}
@@ -198,8 +185,11 @@ export const SelectBase = forwardRef<HTMLInputElement, PropsWithLabels<SelectBas
           ref={setRef}
           renderOption={optionRenderer}
           required={isRequired}
-          rightSection={rightSection}
-          rightSectionPointerEvents={isDefined(rightSection) ? 'none' : 'auto'} // Necessary to allow click events to go through and trigger the dropdown to open
+          rightSection={
+            <Spinner isLoading={isLoading}>
+              <SelectRightSection clearable={clearable} onChange={onChange} />
+            </Spinner>
+          }
           role="combobox"
           searchable={isSearchable}
           variant={highlight}
@@ -336,7 +326,8 @@ export const SelectStyled = styled(MantineSelect<string>)`
 
     width: ${cssVar('dimension-width-450')};
 
-    pointer-events: none;
+    /* Necessary to allow click events to go through and trigger the dropdown to open */
+    pointer-events: ${(props) => (props.clearable && isStringDefined(props.value) ? 'all' : 'none')};
 
     &[data-position='left'] {
       left: 0;
@@ -471,23 +462,37 @@ const selectGlobalStyles = css`
   }
 `;
 
-interface SelectRightSectionProps extends Pick<SelectBaseProps, 'isLoading'> {
-  hasValue: boolean;
-  isClearable: boolean;
+interface SelectRightSectionProps {
+  clearable: boolean;
+  onChange: SelectBaseProps['onChange'];
 }
 
-// Can't be a component because it must return undefined when not needed
-export function getSelectRightSection(props: Readonly<SelectRightSectionProps>) {
-  const { isLoading, isClearable, hasValue, ...rest } = props;
+export function SelectRightSection(props: Readonly<SelectRightSectionProps>) {
+  const intl = useIntl();
+  const { clearable, onChange } = props;
 
-  if (isLoading) {
-    return <Spinner isLoading />;
-  }
+  const doClear = useCallback(() => {
+    onChange(null, { label: '', value: '' });
+  }, [onChange]);
 
   // Display the clear button instead of the dropdown icon when the select is clearable and has a value selected
-  if (isClearable && hasValue) {
-    return undefined;
+  if (clearable) {
+    return (
+      <ButtonIcon
+        Icon={IconX}
+        ariaLabel={intl.formatMessage({
+          id: 'select.clear',
+          defaultMessage: 'Clear select field',
+          description:
+            'Screen reader-only text to indicate that the select field can be cleared with a button',
+        })}
+        className="echoes-select-close-button"
+        onClick={doClear}
+        size="medium"
+        variety="default-ghost"
+      />
+    );
   }
 
-  return <IconChevronDown {...rest} />;
+  return <IconChevronDown />;
 }
