@@ -19,7 +19,7 @@
  */
 
 import styled from '@emotion/styled';
-import { Ref } from 'react';
+import { ReactNode, Ref } from 'react';
 import { useIntl } from 'react-intl';
 import { DismissButton } from '~common/components/DismissButton';
 import { truncate } from '~common/helpers/styles';
@@ -30,7 +30,7 @@ export interface FilterTagProps {
   /**
    * The label content displayed inside the filter tag.
    */
-  children: string;
+  children: ReactNode;
 
   /**
    * Optional CSS class name applied to the root element.
@@ -39,8 +39,9 @@ export interface FilterTagProps {
 
   /**
    * Accessible label for the dismiss button. Should describe what filter will be removed,
-   * e.g. "Remove severity filter".
-   * @defaultValue "Remove {filter} filter" where {filter} is the children prop
+   * e.g. "Remove severity filter". Provide this when children is not a string
+   * to identify the filter being removed.
+   * @defaultValue "Remove {filter} filter" for string children, otherwise "Remove filter".
    */
   labelDismiss?: string;
 
@@ -67,15 +68,21 @@ export function FilterTag(props: Readonly<FilterTagProps>) {
       <DismissButton
         ariaLabel={
           labelDismiss ??
-          formatMessage(
-            {
-              id: 'filter.tag.dismiss',
-              defaultMessage: 'Remove {filter} filter',
-              description:
-                'Accessible label for the dismiss button of a filter tag, where {filter} is the name of the filter to be removed',
-            },
-            { filter: children },
-          )
+          (typeof children === 'string'
+            ? formatMessage(
+                {
+                  id: 'filter.tag.dismiss',
+                  defaultMessage: 'Remove {filter} filter',
+                  description:
+                    'Accessible label for the dismiss button of a filter tag, where {filter} is the name of the filter to be removed',
+                },
+                { filter: children },
+              )
+            : formatMessage({
+                id: 'filter.tag.dismiss.generic',
+                defaultMessage: 'Remove filter',
+                description: 'Accessible label for the dismiss button of a filter tag',
+              }))
         }
         hasVisibleStateStyles
         onClick={onDismiss}
