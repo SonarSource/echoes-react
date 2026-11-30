@@ -54,3 +54,11 @@ if (!Element.prototype.setPointerCapture) {
 if (!Element.prototype.releasePointerCapture) {
   Element.prototype.releasePointerCapture = jest.fn();
 }
+
+/*
+ * scrollIntoView - not implemented by jsdom, Mantine Combobox calls it to scroll the selected
+ * option into view when the dropdown opens
+ */
+if (!Element.prototype.scrollIntoView) {
+  Element.prototype.scrollIntoView = jest.fn();
+}

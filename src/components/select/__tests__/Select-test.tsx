@@ -46,6 +46,40 @@ describe('it should correctly handle the clearable state', () => {
 
     expect(screen.queryByLabelText(clearLabel)).not.toBeInTheDocument();
   });
+
+  it('should reset the value when clicking the clear button', async () => {
+    const onChange = jest.fn();
+    const { user } = setupSelect({ ariaLabel: 'my-select', onChange, value: '1' });
+
+    await user.click(screen.getByRole('button', { name: clearLabel }));
+
+    expect(onChange).toHaveBeenCalledWith(null, null);
+  });
+
+  it('should keep focus on the input when clearing with the mouse', async () => {
+    const { user } = setupSelect({ ariaLabel: 'my-select', value: '1' });
+
+    await user.tab();
+    expect(screen.getByRole('combobox')).toHaveFocus();
+
+    await user.click(screen.getByRole('button', { name: clearLabel }));
+
+    expect(screen.getByRole('combobox')).toHaveFocus();
+  });
+
+  it('should move focus back to the input when clearing with the keyboard', async () => {
+    const onChange = jest.fn();
+    const { user } = setupSelect({ ariaLabel: 'my-select', onChange, value: '1' });
+
+    await user.tab();
+    await user.tab();
+    expect(screen.getByRole('button', { name: clearLabel })).toHaveFocus();
+
+    await user.keyboard('{Enter}');
+
+    expect(onChange).toHaveBeenCalledWith(null, null);
+    expect(screen.getByRole('combobox')).toHaveFocus();
+  });
 });
 
 it('should display options with radio style', async () => {
