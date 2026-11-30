@@ -37,6 +37,40 @@ describe('FilterTag', () => {
     expect(screen.getByRole('button', { name: 'Remove Severity filter' })).toBeInTheDocument();
   });
 
+  it('renders React node children with a generic dismiss label', async () => {
+    const onDismiss = jest.fn();
+    const { container, user } = renderFilterTag({
+      children: (
+        <>
+          Severity: <strong>High</strong>
+        </>
+      ),
+      onDismiss,
+    });
+
+    expect(screen.getByText('High').tagName).toBe('STRONG');
+    expect(screen.getByRole('button', { name: 'Remove filter' })).toBeInTheDocument();
+    await expect(container).toHaveNoA11yViolations();
+    await user.click(screen.getByRole('button', { name: 'Remove filter' }));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('accepts numeric children', () => {
+    renderFilterTag({ children: 42 });
+
+    expect(screen.getByText('42')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove filter' })).toBeInTheDocument();
+  });
+
+  it('uses the custom dismiss label for React node children', () => {
+    renderFilterTag({
+      children: <strong>High</strong>,
+      labelDismiss: 'Remove high severity filter',
+    });
+
+    expect(screen.getByRole('button', { name: 'Remove high severity filter' })).toBeInTheDocument();
+  });
+
   it('calls onDismiss when the dismiss button is clicked', async () => {
     const onDismiss = jest.fn();
     const { user } = renderFilterTag({ onDismiss, labelDismiss: 'Remove filter' });
