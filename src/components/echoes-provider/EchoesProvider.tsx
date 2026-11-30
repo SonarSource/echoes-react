@@ -27,7 +27,7 @@ import { ToastGlobalStyles } from '~common/components/Toast';
 import { RouterContext } from '~common/router/RouterContext';
 import { EchoesRouter } from '~types/RouterTypes';
 import { TooltipProvider, TooltipProviderProps, TypographyGlobalStyles } from '..';
-import { SelectGlobalStyles } from '../select/SelectCommons';
+import { SelectGlobalStyles } from '../select/SelectGlobalStyles';
 
 export interface EchoesProviderProps {
   /**
