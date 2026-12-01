@@ -21,27 +21,46 @@
 import { css, Global } from '@emotion/react';
 import styled from '@emotion/styled';
 import { Select as MantineSelect, SelectProps as MantineSelectProps } from '@mantine/core';
-import { forwardRef, ReactNode, useContext, useEffect, useId } from 'react';
+import { forwardRef, MouseEvent, useCallback, useContext, useEffect, useId } from 'react';
 import { useIntl } from 'react-intl';
 import { PortalContext } from '~common/components/PortalContext';
 import { isDefined, isStringDefined } from '~common/helpers/types';
 import { useForwardedRefWithState } from '~common/helpers/useForwardedRef';
 import { PropsWithLabels, TextNodeOptional } from '~types/utils';
-import { IconChevronDown, IconX, Spinner } from '..';
+import { ButtonIcon, IconChevronDown, IconX, LoadingSkeleton, Spinner } from '..';
 import {
-  type ValidationProps,
   FormField,
   FormFieldProps,
   FormFieldValidation,
+  type ValidationProps,
 } from '../form/FormField';
 import { useFormFieldA11y } from '../form/useFormFieldA11y';
 import { OptionComponent, useSelectOptionFunction } from './SelectItemCommons';
-import { SelectData, SelectHighlight, SelectOption, SelectOptionType } from './SelectTypes';
+import { SelectData, SelectHighlight, SelectOptionType } from './SelectTypes';
 import { SelectFilterFunction, useSelectOptionFilter } from './useSelectOptionFilter';
 
 import { cssVar } from '~utils/design-tokens';
 
 type FormFieldPropsSubset = Pick<FormFieldProps, 'helpToggletipProps' | 'width'>;
+
+function Null() {
+  return null;
+}
+
+// We no longer use Mantine's InputLabel component. However, if we do not pass a `label` prop to
+// the Select component, Mantine will render an `aria-label` on the OptionsDropdown component. This
+// causes the input and the dropdown to have the same label, which is problematic for accessibility.
+// Mantine types `labelElement` as `'label' | 'div'` but forwards it as the `component` of a `Box`,
+// so a component that renders nothing works at runtime.
+const SELECT_LABEL_PROPS = { labelElement: Null } as unknown as MantineSelectProps['labelProps'];
+
+// Prevent the clear button from taking focus on mouse down: it unmounts as soon as the value is
+// cleared, which would otherwise drop focus to the page and interrupt typing in the input.
+const SELECT_RIGHT_SECTION_PROPS: MantineSelectProps['rightSectionProps'] = {
+  onMouseDown: (event) => {
+    event.preventDefault();
+  },
+};
 
 export interface SelectBaseProps extends ValidationProps, FormFieldPropsSubset {
   className?: string;
@@ -61,7 +80,7 @@ export interface SelectBaseProps extends ValidationProps, FormFieldPropsSubset {
   name?: MantineSelectProps['name'];
   optionComponent?: OptionComponent;
   optionType?: `${SelectOptionType}`;
-  onChange: (value: string | null, option: SelectOption) => void;
+  onChange: NonNullable<MantineSelectProps['onChange']>;
   onOpen?: MantineSelectProps['onDropdownOpen'];
   onSearch?: MantineSelectProps['onSearchChange'];
   placeholder?: MantineSelectProps['placeholder'];
@@ -115,27 +134,28 @@ export const SelectBase = forwardRef<HTMLInputElement, PropsWithLabels<SelectBas
       hasValidationMessage: Boolean(messageValid || messageInvalid),
     });
 
-    // Mantine's `InputClearButtonProps` type no longer includes `icon`, but it is still forwarded
-    // to the underlying `CloseButton`. Typing it as a variable (not a fresh literal) lets us pass it.
-    const clearButtonProps: MantineSelectProps['clearButtonProps'] & { icon?: ReactNode } =
-      isClearable
-        ? {
-            'aria-label': intl.formatMessage({
-              id: 'select.clear',
-              defaultMessage: 'Clear select field',
-              description:
-                'Screen reader-only text to indicate that the select field can be cleared with a button',
-            }),
-            className: 'echoes-select-close-button',
-            icon: <IconX />,
-          }
-        : {};
-
-    const rightSection = getSelectRightSection({
-      hasValue: isStringDefined(selectProps.value),
-      isLoading,
-      isClearable,
+    const defaultLabelNotFound = intl.formatMessage({
+      id: 'select.not_results',
+      defaultMessage: 'No results',
+      description: 'Label indicating no option matches the search query',
     });
+
+    const onClear = useCallback(
+      (event: MouseEvent<HTMLElement>) => {
+        // reset the value and the search query
+        onChange?.(null, null);
+        onSearch?.('');
+
+        // The clear button only holds focus when activated with the keyboard (mouse down is
+        // prevented on the right section). It unmounts once the value is cleared, so we hand focus
+        // back to the input before that happens to avoid dropping it on the page.
+        const hasFocus = event.currentTarget === document.activeElement;
+        if (hasFocus) {
+          ref?.focus();
+        }
+      },
+      [ref, onChange, onSearch],
+    );
 
     useEffect(() => {
       // Mantine select will override the aria-describedby attribute, so we need
@@ -169,8 +189,6 @@ export const SelectBase = forwardRef<HTMLInputElement, PropsWithLabels<SelectBas
               ? { ...SELECT_CLASSNAMES, dropdown: 'echoes-select-dropdown-auto-width' }
               : SELECT_CLASSNAMES
           }
-          clearButtonProps={clearButtonProps}
-          clearable={isClearable && !isLoading}
           comboboxProps={{
             // Mantine 8 hides the dropdown when its target is considered detached, which also
             // happens in environments without layout (e.g. jsdom). We keep the Mantine 7 behavior.
@@ -189,17 +207,26 @@ export const SelectBase = forwardRef<HTMLInputElement, PropsWithLabels<SelectBas
           label={label}
           labelProps={SELECT_LABEL_PROPS}
           leftSection={valueIcon}
-          nothingFoundMessage={labelNotFound}
-          // Mantine 9 types the option as nullable (it is `null` when the value is cleared or
-          // deselected), but our public `onChange` signature has always promised a `SelectOption`.
-          onChange={onChange as MantineSelectProps['onChange']}
+          nothingFoundMessage={
+            <StyledLoadingSkeleton isLoading={isLoading} variety="text">
+              {labelNotFound ?? defaultLabelNotFound}
+            </StyledLoadingSkeleton>
+          }
+          onChange={onChange}
           onDropdownOpen={onOpen}
           onSearchChange={onSearch}
           ref={setRef}
           renderOption={optionRenderer}
           required={isRequired}
-          rightSection={rightSection}
-          rightSectionPointerEvents={isDefined(rightSection) ? 'none' : 'auto'} // Necessary to allow click events to go through and trigger the dropdown to open
+          rightSection={
+            <Spinner isLoading={isLoading}>
+              <SelectRightSection
+                clearable={isClearable && isStringDefined(selectProps.value)}
+                onClear={onClear}
+              />
+            </Spinner>
+          }
+          rightSectionProps={SELECT_RIGHT_SECTION_PROPS}
           role="combobox"
           searchable={isSearchable}
           variant={highlight}
@@ -211,17 +238,6 @@ export const SelectBase = forwardRef<HTMLInputElement, PropsWithLabels<SelectBas
     );
   },
 );
-
-function Null() {
-  return null;
-}
-
-// We no longer use Mantine's InputLabel component. However, if we do not pass a `label` prop to
-// the Select component, Mantine will render an `aria-label` on the OptionsDropdown component. This
-// causes the input and the dropdown to have the same label, which is problematic for accessibility.
-// Mantine types `labelElement` as `'label' | 'div'` but forwards it as the `component` of a `Box`,
-// so a component that renders nothing works at runtime.
-const SELECT_LABEL_PROPS = { labelElement: Null } as unknown as MantineSelectProps['labelProps'];
 
 SelectBase.displayName = 'SelectBase';
 
@@ -336,6 +352,7 @@ export const SelectStyled = styled(MantineSelect<string>)`
 
     width: ${cssVar('dimension-width-450')};
 
+    /* Necessary to allow click events to go through and trigger the dropdown to open */
     pointer-events: none;
 
     &[data-position='left'] {
@@ -471,23 +488,43 @@ const selectGlobalStyles = css`
   }
 `;
 
-interface SelectRightSectionProps extends Pick<SelectBaseProps, 'isLoading'> {
-  hasValue: boolean;
-  isClearable: boolean;
+const StyledLoadingSkeleton = styled(LoadingSkeleton)`
+  width: 80%;
+  margin: 0 10%;
+`;
+
+interface SelectRightSectionProps {
+  clearable: boolean;
+  onClear: (event: MouseEvent<HTMLElement>) => void;
 }
 
-// Can't be a component because it must return undefined when not needed
-export function getSelectRightSection(props: Readonly<SelectRightSectionProps>) {
-  const { isLoading, isClearable, hasValue, ...rest } = props;
-
-  if (isLoading) {
-    return <Spinner isLoading />;
-  }
+/**
+ * @internal
+ */
+function SelectRightSection(props: Readonly<SelectRightSectionProps>) {
+  const intl = useIntl();
+  const { clearable, onClear } = props;
 
   // Display the clear button instead of the dropdown icon when the select is clearable and has a value selected
-  if (isClearable && hasValue) {
-    return undefined;
+  if (clearable) {
+    return (
+      <ButtonIcon
+        Icon={IconX}
+        ariaLabel={intl.formatMessage({
+          id: 'select.clear',
+          defaultMessage: 'Clear select field',
+          description:
+            'Screen reader-only text to indicate that the select field can be cleared with a button',
+        })}
+        className="echoes-select-close-button"
+        onClick={onClear}
+        size="medium"
+        variety="default-ghost"
+      />
+    );
   }
 
-  return <IconChevronDown {...rest} />;
+  return <IconChevronDown />;
 }
+
+SelectRightSection.displayName = 'SelectRightSection';

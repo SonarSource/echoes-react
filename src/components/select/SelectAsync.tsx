@@ -53,16 +53,14 @@ export const SelectAsync = forwardRef<HTMLInputElement, PropsWithLabels<SelectAs
     );
 
     const handleChange = useCallback(
-      (value: string | null, option: SelectOption) => {
+      (value: string | null, option: SelectOption | null) => {
         /*
          * Current selected option value is saved to prevent the search
          * from being triggered when we select a value. (See comment above `selectedOptionLabel`)
          */
         selectedOptionRef.current = option;
 
-        if (onChange) {
-          onChange(value, option);
-        }
+        onChange(value, option);
       },
       [onChange],
     );
