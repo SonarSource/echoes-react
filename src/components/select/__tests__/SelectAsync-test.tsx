@@ -62,3 +62,26 @@ it('should behave as expected', async () => {
   expect(onChange).toHaveBeenLastCalledWith('o-salad', data[2]);
   expect(onSearch).not.toHaveBeenCalled();
 });
+
+it('should reset the value and the search query when clicking the clear button', async () => {
+  const onChange = jest.fn();
+  const onSearch = jest.fn();
+
+  const { user } = render(
+    <SelectAsync
+      ariaLabel="select"
+      data={data}
+      onChange={onChange}
+      onSearch={onSearch}
+      value="o-salad"
+    />,
+  );
+
+  await user.type(screen.getByRole('combobox', { name: 'select' }), 'x');
+  onSearch.mockClear();
+
+  await user.click(screen.getByRole('button', { name: 'Clear select field' }));
+
+  expect(onChange).toHaveBeenCalledWith(null, null);
+  expect(onSearch).toHaveBeenCalledWith('');
+});
