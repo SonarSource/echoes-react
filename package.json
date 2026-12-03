@@ -123,7 +123,7 @@
     "react-router": "8.5.3",
     "rollup-plugin-license": "3.7.2",
     "storybook": "10.6.2",
-    "style-dictionary": "5.5.0",
+    "style-dictionary": "5.8.0",
     "subset-font": "2.9.0",
     "typescript": "5.9.3",
     "vite": "8.4.1",
