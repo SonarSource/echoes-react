@@ -296,10 +296,6 @@ yarn build-intl-keys
 
 [Release process](docs/RELEASING.md)
 
-When backporting a patch to an older release line, set `publishConfig.tag` in that maintenance branch's `package.json` to `maintenance-x.y` (for example, `maintenance-5.1` on `branch-5.1`). This publishes the patch under that npm dist-tag without moving `latest`. Leave `publishConfig.tag` unset on the current release line.
-
-Build the maintenance branch after changing the tag, then run the Release workflow with the new build number. Re-running a release for an older build reuses its original package, without the tag change.
-
 ## Troubleshooting
 
 ### Common Issues
