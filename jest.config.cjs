@@ -44,6 +44,7 @@ module.exports = {
   snapshotSerializers: ['@emotion/jest/serializer'],
   testEnvironment: 'jsdom',
   testPathIgnorePatterns: [
+    '<rootDir>/build-reports',
     '<rootDir>/config',
     '<rootDir>/design-tokens',
     '<rootDir>/node_modules',

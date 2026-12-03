@@ -55,11 +55,13 @@ export const SpotlightModal = forwardRef<HTMLDivElement, Readonly<SpotlightModal
 
 SpotlightModal.displayName = 'SpotlightModal';
 
+const spotlightModalRadius = cssVar('border-radius-400');
+
 const ImageContainer = styled.div`
   align-items: center;
   align-self: stretch;
-  border-top-left-radius: inherit;
-  border-top-right-radius: inherit;
+  border-top-left-radius: ${spotlightModalRadius};
+  border-top-right-radius: ${spotlightModalRadius};
   display: flex;
   justify-content: center;
   overflow: hidden; /* to force the border radius properties onto the child image */
@@ -69,7 +71,7 @@ ImageContainer.displayName = 'ImageContainer';
 
 const ModalContainer = styled.div`
   align-items: flex-start;
-  border-radius: inherit;
+  border-radius: ${spotlightModalRadius};
   display: flex;
   flex-direction: column;
   gap: ${cssVar('dimension-space-250')};
@@ -112,7 +114,7 @@ ModalFooterContainer.displayName = 'ModalFooterContainer';
 
 const SpotlightModalStyled = styled.div`
   background-color: ${cssVar('color-surface-default')};
-  border-radius: ${cssVar('border-radius-400')};
+  border-radius: ${spotlightModalRadius};
   box-shadow: ${cssVar('box-shadow-large')};
   display: flex;
   flex-direction: column;
