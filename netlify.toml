@@ -18,5 +18,4 @@
 
   [build.environment]
     NODE_VERSION = "24.21.0"
-    # renovate: datasource=github-release depName=yarn packageName=yarnpkg/berry
-    YARN_VERSION = "4.17.0"
+    YARN_VERSION = "4.19.0"
