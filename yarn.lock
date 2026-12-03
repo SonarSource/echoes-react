@@ -3591,9 +3591,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mantine/core@npm:9.7.3":
-  version: 9.7.3
-  resolution: "@mantine/core@npm:9.7.3"
+"@mantine/core@npm:9.8.3":
+  version: 9.8.3
+  resolution: "@mantine/core@npm:9.8.3"
   dependencies:
     "@floating-ui/react": "npm:^0.27.20"
     clsx: "npm:^2.1.1"
@@ -3601,10 +3601,10 @@ __metadata:
     react-remove-scroll: "npm:^2.7.2"
     type-fest: "npm:^5.10.0"
   peerDependencies:
-    "@mantine/hooks": 9.7.3
+    "@mantine/hooks": 9.8.3
     react: ^19.2.0
     react-dom: ^19.2.0
-  checksum: 10/684299b0c01c71b5016892d46196b54929e4cbdb9fcaae2b455787b1f0bc8c1e0a4bb209afc467502925e8ce32f8fc5644671f1a659f16531e6dae8468700229
+  checksum: 10/c11a7752d44f93474b43dddadeb8beb72873a1e2905ae103e4a6e1327469526f6bfaa2d68eb869025847c6d93c0c270039634e82cc6d4df2b795dcfae16d9c7a
   languageName: node
   linkType: hard
 
@@ -5605,7 +5605,7 @@ __metadata:
     "@emotion/utils": "npm:1.4.2"
     "@figma/code-connect": "npm:1.5.3"
     "@formatjs/cli": "npm:6.23.1"
-    "@mantine/core": "npm:9.7.3"
+    "@mantine/core": "npm:9.8.3"
     "@mantine/hooks": "npm:9.7.3"
     "@material-symbols/font-400": "npm:0.49.0"
     "@radix-ui/react-alert-dialog": "npm:1.2.1"
