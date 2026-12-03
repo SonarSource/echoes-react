@@ -79,7 +79,7 @@
     "@emotion/utils": "1.4.2",
     "@figma/code-connect": "1.5.3",
     "@formatjs/cli": "6.23.1",
-    "@rolldown/plugin-babel": "0.2.3",
+    "@rolldown/plugin-babel": "0.3.2",
     "@storybook/addon-a11y": "10.6.2",
     "@storybook/addon-docs": "10.6.2",
     "@storybook/addon-links": "10.6.2",
