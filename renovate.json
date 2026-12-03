@@ -35,7 +35,7 @@
         "react-dom",
         "@types/react-dom",
         "react-intl",
-        "react-router-dom"
+        "react-router"
       ],
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true

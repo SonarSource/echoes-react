@@ -20,7 +20,7 @@
 
 import { screen } from '@testing-library/react';
 import { createRef } from 'react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { render } from '~common/helpers/test-utils';
 import { GlobalNavigation } from '..';
 import { DropdownMenu } from '../../../dropdown-menu';
@@ -166,9 +166,7 @@ it('should expose the trigger button through its ref', () => {
 
 const setupWithContext = (component: JSX.Element, pathname = '/') => {
   return render(
-    <MemoryRouter
-      future={{ v7_relativeSplatPath: true, v7_startTransition: true }}
-      initialEntries={[pathname]}>
+    <MemoryRouter initialEntries={[pathname]}>
       <Routes>
         <Route
           element={<GlobalNavigation.ItemsContainer>{component}</GlobalNavigation.ItemsContainer>}

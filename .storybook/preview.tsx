@@ -24,7 +24,7 @@ import styled from '@emotion/styled';
 import { withThemeByDataAttribute } from '@storybook/addon-themes';
 import type { Preview } from '@storybook/react-vite';
 import { IntlProvider } from 'react-intl';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { EchoesProvider, Theme, cssVar } from '../src';
 import { reactRouterAdapter } from '../src/common/helpers/react-router-adapter';
 
@@ -325,7 +325,7 @@ const preview: Preview = {
       return (
         <CacheProvider value={emotionCache}>
           <IntlProvider defaultLocale="en-us" locale="en-us">
-            <MemoryRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
+            <MemoryRouter>
               <EchoesProvider router={reactRouterAdapter}>
                 <Global styles={globalStyles} />
                 <ResetLayerStack>

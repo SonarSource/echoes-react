@@ -120,7 +120,7 @@
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "react-intl": "6.7.1",
-    "react-router-dom": "6.30.6",
+    "react-router": "8.5.3",
     "rollup-plugin-license": "3.7.2",
     "storybook": "10.6.2",
     "style-dictionary": "5.5.0",

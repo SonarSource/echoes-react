@@ -19,7 +19,7 @@
  */
 
 import { screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { render } from '~common/helpers/test-utils';
 import { GlobalNavigation } from '..';
 
@@ -57,9 +57,7 @@ it('should render without active indicator when forced', () => {
 
 const setupWithContext = (component: JSX.Element) => {
   return render(
-    <MemoryRouter
-      future={{ v7_relativeSplatPath: true, v7_startTransition: true }}
-      initialEntries={['/']}>
+    <MemoryRouter initialEntries={['/']}>
       <Routes>
         <Route
           element={<GlobalNavigation.ItemsContainer>{component}</GlobalNavigation.ItemsContainer>}

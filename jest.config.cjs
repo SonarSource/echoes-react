@@ -54,6 +54,8 @@ module.exports = {
   ],
   testRegex: '(/__tests__/.*|\\-test)\\.(t|j)sx?$',
   transform: {
-    '^.+\\.(t|j)sx?$': './config/jest/JestPreprocess.cjs',
+    '^.+\\.(t|j)sx?$|^.+\\.mjs$': './config/jest/JestPreprocess.cjs',
   },
+  // react-router (v8+) and its dependencies are ESM-only, so they must be transpiled for Jest
+  transformIgnorePatterns: ['/node_modules/(?!(react-router|@remix-run/route-pattern|cookie-es)/)'],
 };
