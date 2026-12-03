@@ -21,6 +21,7 @@ exports[`renders correctly 1`] = `
     aria-label="Focus toasts messages with alt+T"
     aria-live="polite"
     aria-relevant="additions text"
+    data-react-aria-top-layer="true"
     tabindex="-1"
   />
 </div>

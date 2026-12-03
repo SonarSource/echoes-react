@@ -25,6 +25,7 @@ exports[`renders a Heading as an h1 with no bottom margin 1`] = `
     aria-label="Focus toasts messages with alt+T"
     aria-live="polite"
     aria-relevant="additions text"
+    data-react-aria-top-layer="true"
     tabindex="-1"
   />
 </div>
@@ -55,6 +56,7 @@ exports[`renders a Heading as an h2 with no bottom margin 1`] = `
     aria-label="Focus toasts messages with alt+T"
     aria-live="polite"
     aria-relevant="additions text"
+    data-react-aria-top-layer="true"
     tabindex="-1"
   />
 </div>
@@ -85,6 +87,7 @@ exports[`renders a Heading as an h3 with no bottom margin 1`] = `
     aria-label="Focus toasts messages with alt+T"
     aria-live="polite"
     aria-relevant="additions text"
+    data-react-aria-top-layer="true"
     tabindex="-1"
   />
 </div>
@@ -115,6 +118,7 @@ exports[`renders a Heading as an h4 with no bottom margin 1`] = `
     aria-label="Focus toasts messages with alt+T"
     aria-live="polite"
     aria-relevant="additions text"
+    data-react-aria-top-layer="true"
     tabindex="-1"
   />
 </div>
@@ -145,6 +149,7 @@ exports[`renders a Heading as an h5 with no bottom margin 1`] = `
     aria-label="Focus toasts messages with alt+T"
     aria-live="polite"
     aria-relevant="additions text"
+    data-react-aria-top-layer="true"
     tabindex="-1"
   />
 </div>
@@ -176,6 +181,7 @@ exports[`renders a Heading with size large and a bottom margin 1`] = `
     aria-label="Focus toasts messages with alt+T"
     aria-live="polite"
     aria-relevant="additions text"
+    data-react-aria-top-layer="true"
     tabindex="-1"
   />
 </div>
@@ -207,6 +213,7 @@ exports[`renders a Heading with size medium and a bottom margin 1`] = `
     aria-label="Focus toasts messages with alt+T"
     aria-live="polite"
     aria-relevant="additions text"
+    data-react-aria-top-layer="true"
     tabindex="-1"
   />
 </div>
@@ -238,6 +245,7 @@ exports[`renders a Heading with size small and a bottom margin 1`] = `
     aria-label="Focus toasts messages with alt+T"
     aria-live="polite"
     aria-relevant="additions text"
+    data-react-aria-top-layer="true"
     tabindex="-1"
   />
 </div>
@@ -269,6 +277,7 @@ exports[`renders a Heading with size xlarge and a bottom margin 1`] = `
     aria-label="Focus toasts messages with alt+T"
     aria-live="polite"
     aria-relevant="additions text"
+    data-react-aria-top-layer="true"
     tabindex="-1"
   />
 </div>
@@ -300,6 +309,7 @@ exports[`renders a Heading with size xsmall and a bottom margin 1`] = `
     aria-label="Focus toasts messages with alt+T"
     aria-live="polite"
     aria-relevant="additions text"
+    data-react-aria-top-layer="true"
     tabindex="-1"
   />
 </div>
@@ -330,6 +340,7 @@ exports[`uses the default size 1`] = `
     aria-label="Focus toasts messages with alt+T"
     aria-live="polite"
     aria-relevant="additions text"
+    data-react-aria-top-layer="true"
     tabindex="-1"
   />
 </div>

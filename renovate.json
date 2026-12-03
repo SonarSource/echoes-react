@@ -61,6 +61,17 @@
       "dependencyDashboardApproval": true
     },
     {
+      "description": "Review patched dependencies before updating them so their patches stay in sync.",
+      "matchPackageNames": [
+        "@radix-ui/react-compose-refs",
+        "@radix-ui/react-radio-group",
+        "ast-types"
+      ],
+      "groupName": null,
+      "groupSlug": null,
+      "dependencyDashboardApproval": true
+    },
+    {
       "description": "React-intl minor patch version upgrade to 6.7.3 has broken types",
       "matchPackageNames": ["react-intl"],
       "dependencyDashboardApproval": true
