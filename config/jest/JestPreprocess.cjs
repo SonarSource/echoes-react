@@ -18,13 +18,33 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+/**
+ * Jest runs modules as CommonJS, where `import.meta` is a syntax error. Some ESM-only
+ * dependencies (e.g. react-router) reference it, so replace it with a CommonJS equivalent.
+ */
+function transformImportMeta({ template }) {
+  const buildImportMeta = template.expression(
+    `({ url: require('url').pathToFileURL(__filename).href })`,
+  );
+
+  return {
+    visitor: {
+      MetaProperty(path) {
+        if (path.node.meta.name === 'import' && path.node.property.name === 'meta') {
+          path.replaceWith(buildImportMeta());
+        }
+      },
+    },
+  };
+}
+
 const babelOptions = {
   presets: [
     ['@babel/preset-env'],
     ['@babel/preset-react', { runtime: 'automatic' }],
     ['@babel/preset-typescript', { allowNamespaces: true }],
   ],
-  plugins: ['@emotion'],
+  plugins: ['@emotion', transformImportMeta],
 };
 
 module.exports = require('babel-jest').default.createTransformer(babelOptions);

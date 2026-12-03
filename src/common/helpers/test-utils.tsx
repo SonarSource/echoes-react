@@ -22,7 +22,7 @@ import { act, RenderOptions, RenderResult, render as rtlRender } from '@testing-
 import userEvent, { UserEvent, Options as UserEventsOptions } from '@testing-library/user-event';
 import React, { ComponentProps, PropsWithChildren } from 'react';
 import { IntlProvider } from 'react-intl';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { type ToastId } from '~common/components/Toast';
 import { PropsWithLabels, PropsWithLabelsAndHelpText } from '~types/utils';
 import { EchoesProvider } from '../../components/echoes-provider';
@@ -76,9 +76,7 @@ export const renderWithMemoryRouter = (
 ): RenderResultWithUser => {
   return {
     ...rtlRender(
-      <MemoryRouter
-        future={{ v7_relativeSplatPath: true, v7_startTransition: true }}
-        initialEntries={initialEntries}>
+      <MemoryRouter initialEntries={initialEntries}>
         <ContextWrapper>
           <Routes>
             <Route

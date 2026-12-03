@@ -589,8 +589,8 @@
           {
             "paths": [
               {
-                "name": "react-router-dom",
-                "message": "Echoes must not depend on react-router-dom, use RouterLink and usePathname from src/components/router/RouterContext instead."
+                "name": "react-router",
+                "message": "Echoes must not depend on react-router, use RouterLink and usePathname from src/components/router/RouterContext instead."
               }
             ]
           }

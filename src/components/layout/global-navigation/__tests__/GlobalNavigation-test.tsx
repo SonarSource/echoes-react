@@ -19,7 +19,7 @@
  */
 
 import { screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { render } from '~common/helpers/test-utils';
 import { GlobalNavigation } from '..';
 import { LogoSonarQubeCloud } from '../../../logos';
@@ -149,13 +149,7 @@ describe('GlobalNavigation.Home', () => {
 });
 
 const setupWithMemoryRouter = (children: React.ReactNode) => {
-  return render(
-    <MemoryRouter
-      future={{ v7_relativeSplatPath: true, v7_startTransition: true }}
-      initialEntries={['/initial']}>
-      {children}
-    </MemoryRouter>,
-  );
+  return render(<MemoryRouter initialEntries={['/initial']}>{children}</MemoryRouter>);
 };
 
 const setupGlobalNavigation = (children: React.ReactElement) => {

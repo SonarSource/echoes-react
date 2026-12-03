@@ -18,8 +18,16 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 import React from 'react';
+import { TextDecoder, TextEncoder } from 'node:util';
 
 (window as any).React = React;
+
+/*
+ * TextEncoder / TextDecoder - not exposed by jsdom, react-router uses them at module load time
+ */
+if (globalThis.TextEncoder === undefined) {
+  Object.assign(globalThis, { TextDecoder, TextEncoder });
+}
 
 /*
  * ResizeObserver

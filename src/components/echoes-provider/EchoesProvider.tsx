@@ -76,7 +76,7 @@ export interface EchoesProviderProps {
  *
  * ```tsx
  * import { EchoesProvider, type EchoesRouter } from '@sonarsource/echoes-react';
- * import { Link, useLocation } from 'react-router-dom';
+ * import { Link, useLocation } from 'react-router';
  *
  * const reactRouterAdapter: EchoesRouter = {
  *   Link,

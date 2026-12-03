@@ -106,10 +106,10 @@ An adapter is an object with two members:
 
 Define the adapter once at module scope so its reference stays stable. If the adapter relies on router hooks, `EchoesProvider` must be rendered inside your router.
 
-With **react-router-dom**:
+With **react-router**:
 
 ```tsx
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import type { EchoesRouter } from '@sonarsource/echoes-react';
 
 export const reactRouterAdapter: EchoesRouter = {
@@ -154,7 +154,7 @@ position: relative;
 #### Complete Setup Example
 
 ```tsx
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter } from 'react-router';
 import { IntlProvider } from 'react-intl';
 import { EchoesProvider } from '@sonarsource/echoes-react';
 import '@sonarsource/echoes-react/styles/sonar.css'; // Import the sonar brand or include your own!
@@ -314,7 +314,7 @@ If tooltips or other overlay components don't appear correctly, ensure you have 
 
 #### Router context errors
 
-If your router adapter relies on router hooks (like `useLocation` from `react-router-dom`), `EchoesProvider` and every Echoes link must be rendered inside your router. In tests, wrap them in a test router (e.g. `MemoryRouter`), or pass `router={null}` to `EchoesProviderForTests` to get plain anchors.
+If your router adapter relies on router hooks (like `useLocation` from `react-router`), `EchoesProvider` and every Echoes link must be rendered inside your router. In tests, wrap them in a test router (e.g. `MemoryRouter`), or pass `router={null}` to `EchoesProviderForTests` to get plain anchors.
 
 ## License
 

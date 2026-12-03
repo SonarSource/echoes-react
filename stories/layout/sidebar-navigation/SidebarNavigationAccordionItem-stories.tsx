@@ -22,7 +22,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { useArgs } from 'storybook/preview-api';
 import { Badge, IconBranch, Layout, Link } from '../../../src';
 import { basicWrapperDecorator } from '../../helpers/BasicWrapper';

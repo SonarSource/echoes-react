@@ -21,7 +21,7 @@
 import '@testing-library/jest-dom';
 import { screen } from '@testing-library/react';
 import { useEffect, useState } from 'react';
-import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router';
 import { render, renderWithMemoryRouter } from '~common/helpers/test-utils';
 import { IconBranch, IconExpand } from '../../../icons';
 import { SidebarNavigationAccordionChildItem } from '../SidebarNavigationAccordionChildItem';
@@ -87,9 +87,7 @@ export function setupSidebarNavigationAccordionItemWithRouter(
   initialEntries = ['/initial'],
 ): SetupResult {
   return render(
-    <MemoryRouter
-      future={{ v7_relativeSplatPath: true, v7_startTransition: true }}
-      initialEntries={initialEntries}>
+    <MemoryRouter initialEntries={initialEntries}>
       <Routes>
         <Route
           element={<SidebarNavigationAccordionItemRouterHarness accordionProps={props} />}

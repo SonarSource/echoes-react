@@ -13,7 +13,7 @@ Echoes components do not import `react-router-dom` anymore. Keep it in your app 
 Create the adapter once, at module scope (see the [README](../README.md#router-adapter) for react-router and Next.js recipes):
 
 ```tsx
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import type { EchoesRouter } from '@sonarsource/echoes-react';
 
 export const reactRouterAdapter: EchoesRouter = {
