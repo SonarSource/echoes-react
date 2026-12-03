@@ -1,6 +1,6 @@
 {
   "name": "@sonarsource/echoes-react",
-  "version": "5.1.0",
+  "version": "5.1.1",
   "repository": {
     "type": "git",
     "url": "https://github.com/SonarSource/echoes-react"
@@ -18,7 +18,8 @@
   "description": "React implementation of Echoes, SONAR's Design System",
   "license": "LGPL-3.0",
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "tag": "maintenance-5.1"
   },
   "engines": {
     "node": "20.19.0 || >=22.12.0"
