@@ -25,7 +25,7 @@ import license from 'rollup-plugin-license';
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
-import * as packageJson from './package.json';
+import packageJson from './package.json' with { type: 'json' };
 
 const peerDependencies = Object.keys(packageJson.peerDependencies);
 
@@ -65,7 +65,7 @@ export default defineConfig({
             banner: {
               commentStyle: 'ignored',
               content: {
-                file: path.resolve(__dirname, 'config/license/LICENSE-BANNER.txt'),
+                file: path.resolve(import.meta.dirname, 'config/license/LICENSE-BANNER.txt'),
               },
             },
           }),
@@ -118,10 +118,10 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '~common': path.resolve(__dirname, './src/common'),
-      '~generated': path.resolve(__dirname, './src/generated'),
-      '~utils': path.resolve(__dirname, './src/utils'),
-      '~types': path.resolve(__dirname, './src/types'),
+      '~common': path.resolve(import.meta.dirname, './src/common'),
+      '~generated': path.resolve(import.meta.dirname, './src/generated'),
+      '~utils': path.resolve(import.meta.dirname, './src/utils'),
+      '~types': path.resolve(import.meta.dirname, './src/types'),
     },
   },
 });
