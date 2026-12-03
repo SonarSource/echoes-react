@@ -20,6 +20,7 @@
 import styled from '@emotion/styled';
 import {
   ChangeEvent,
+  FocusEvent,
   forwardRef,
   InputHTMLAttributes,
   KeyboardEvent,
@@ -174,7 +175,9 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>((props
       },
       { minLength },
     ),
+    onBlur,
     onChange,
+    onFocus,
     onKeyDown,
     placeholderLabel = intl.formatMessage({
       id: 'search_input.placeholder',
@@ -213,6 +216,22 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>((props
     }
   }, [hasPreventScroll, onChange, ref, showClearButton]);
 
+  const handleInputBlur = useCallback(
+    (event: FocusEvent<HTMLInputElement>) => {
+      setFocused(false);
+      onBlur?.(event);
+    },
+    [onBlur],
+  );
+
+  const handleInputFocus = useCallback(
+    (event: FocusEvent<HTMLInputElement>) => {
+      setFocused(true);
+      onFocus?.(event);
+    },
+    [onFocus],
+  );
+
   const handleInputKeyDown = useCallback(
     (event: KeyboardEvent<HTMLInputElement>) => {
       if (event.key === 'Escape') {
@@ -248,9 +267,9 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>((props
           data-prefix
           data-suffix={showClearButton || isLoading ? '' : undefined}
           disabled={isDisabled}
-          onBlur={() => setFocused(false)}
+          onBlur={handleInputBlur}
           onChange={handleChange}
-          onFocus={() => setFocused(true)}
+          onFocus={handleInputFocus}
           onKeyDown={handleInputKeyDown}
           placeholder={placeholderLabel}
           ref={setRef}

@@ -71,6 +71,36 @@ it('should autofocus', () => {
   expect(screen.getByRole('searchbox')).toHaveFocus();
 });
 
+it('should call onFocus and show the minimum-length tooltip', async () => {
+  const onFocus = jest.fn();
+  const { user } = setupWithProps({ onFocus, value: 'f', minLength: 3 });
+  const input = screen.getByRole('searchbox');
+
+  await user.tab();
+
+  expect(input).toHaveFocus();
+  expect(onFocus).toHaveBeenCalledTimes(1);
+  expect(onFocus).toHaveBeenCalledWith(expect.objectContaining({ target: input, type: 'focus' }));
+  expect(await screen.findByRole('tooltip')).toHaveTextContent(MIN_LENGTH_MESSAGE);
+});
+
+it('should call onBlur and hide the minimum-length tooltip', async () => {
+  const onBlur = jest.fn();
+  const { user } = setupWithProps({ onBlur, value: 'f', minLength: 3 });
+  const input = screen.getByRole('searchbox');
+
+  await user.tab();
+
+  expect(await screen.findByRole('tooltip')).toHaveTextContent(MIN_LENGTH_MESSAGE);
+
+  await user.tab();
+
+  expect(input).not.toHaveFocus();
+  expect(onBlur).toHaveBeenCalledTimes(1);
+  expect(onBlur).toHaveBeenCalledWith(expect.objectContaining({ target: input, type: 'blur' }));
+  expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+});
+
 it('should not prevent scroll on focus by default', () => {
   const focusSpy = jest.spyOn(HTMLInputElement.prototype, 'focus');
   setupWithProps({ hasAutoFocus: true });
