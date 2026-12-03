@@ -1,7 +1,26 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>SonarSource/renovate-config:frontend-engineering-squad"],
+  "customManagers": [
+    {
+      "description": "Track the Yarn version used by Netlify",
+      "customType": "regex",
+      "managerFilePatterns": ["/^netlify\\.toml$/"],
+      "matchStrings": [
+        "(?:^|\\r?\\n)[ \\t]*YARN_VERSION[ \\t]*=[ \\t]*\"(?<currentValue>[^\"\\r\\n]+)\""
+      ],
+      "depNameTemplate": "yarn",
+      "packageNameTemplate": "@yarnpkg/cli-dist",
+      "datasourceTemplate": "npm"
+    }
+  ],
   "packageRules": [
+    {
+      "description": "Keep the Yarn version in sync across Netlify and the rest of the toolchain",
+      "matchDepNames": ["yarn"],
+      "groupName": "Yarn",
+      "groupSlug": "yarn"
+    },
     {
       "description": "Group all storybook related dependencies in the same PR",
       "matchPackageNames": ["storybook", "@storybook/**"],
