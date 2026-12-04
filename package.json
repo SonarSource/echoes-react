@@ -152,6 +152,15 @@
   "resolutions": {
     "@radix-ui/react-compose-refs": "1.1.2",
     "ast-types": "0.16.1",
-    "axe-core": "4.14.1"
+    "axe-core": "4.14.1",
+    "@sinclair/typebox": "0.34.52",
+    "ip-address": "10.7.4",
+    "minimatch@npm:^9.0.3": "11.0.10",
+    "minimatch@npm:^9.0.4": "11.0.10",
+    "minimatch@npm:^10.0.1": "11.0.10",
+    "minimatch@npm:^10.1.1": "11.0.10",
+    "minimatch@npm:^10.2.2": "11.0.10",
+    "qs": "6.14.3",
+    "undici": "7.30.2"
   }
 }
