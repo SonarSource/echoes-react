@@ -20,7 +20,7 @@
 
 /* eslint-disable no-console */
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button, toast, type ToastParams } from '../src';
+import { Button, cssVar, toast, type ToastParams } from '../src';
 import { ToastVariety } from '../src/common/components/Toast';
 import { basicWrapperDecorator } from './helpers/BasicWrapper';
 import { toDisabledControlArgType, toTextControlArgTypes } from './helpers/arg-types';
@@ -202,6 +202,26 @@ toast.error({ description: 'Error toast message' });`}
       </>
     );
   },
+};
+
+export const DismissAll: Story = {
+  args: {
+    description: 'First notification',
+    variety: 'info',
+  },
+  render: (args) => (
+    <div style={{ display: 'flex', gap: cssVar('dimension-space-300') }}>
+      <Button
+        onClick={() => {
+          toast(args);
+          toast.warning({ description: 'Second notification' });
+        }}>
+        Show notifications
+      </Button>
+
+      <Button onClick={() => toast.dismissAll()}>Dismiss all toasts</Button>
+    </div>
+  ),
 };
 
 export const StableIdUpdates: Story = {

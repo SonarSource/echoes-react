@@ -174,6 +174,27 @@ describe('toast utility - automatic aggregation UI', () => {
     expect(screen.queryByText('Shown 2 times')).not.toBeInTheDocument();
   });
 
+  it('should clear queued toasts and repetition counts after the provider unmounts', async () => {
+    const { unmount } = render(<div />);
+
+    trackToastId(toast.success(uploadCompleteToast));
+    trackToastId(toast.success(uploadCompleteToast));
+
+    expect(await screen.findByText('Shown 2 times')).toBeInTheDocument();
+
+    unmount();
+    toast.dismissAll();
+    render(<div />);
+
+    expect(screen.queryByText('File uploaded')).not.toBeInTheDocument();
+
+    trackToastId(toast.success(uploadCompleteToast));
+
+    expect(await screen.findByText('File uploaded')).toBeInTheDocument();
+    expect(screen.getAllByText('File uploaded')).toHaveLength(1);
+    expect(screen.queryByText(/^Shown \d+ times$/)).not.toBeInTheDocument();
+  });
+
   it('should keep the aggregation story aggregating when Storybook injects lifecycle action args', async () => {
     jest.useFakeTimers();
 

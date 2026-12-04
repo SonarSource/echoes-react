@@ -292,4 +292,30 @@ describe('repeated toast tracking', () => {
 
     expect(secondToast?.id).not.toBe(firstToast?.id);
   });
+
+  it('should clear all tracked toasts without letting stale ids clear new repetitions', () => {
+    const firstToast = rememberTrackedToast(trackRepeatedToast(uploadCompleteToast));
+
+    const otherToast = rememberTrackedToast(trackRepeatedToast(descriptionOnlyUploadCompleteToast));
+
+    clearRepeatedToastTracking();
+
+    const nextToast = rememberTrackedToast(trackRepeatedToast(uploadCompleteToast));
+
+    const nextOtherToast = rememberTrackedToast(
+      trackRepeatedToast(descriptionOnlyUploadCompleteToast),
+    );
+
+    expect(nextToast).toEqual({ count: 1, id: expect.any(String) });
+    expect(nextOtherToast).toEqual({ count: 1, id: expect.any(String) });
+    expect(nextToast?.id).not.toBe(firstToast?.id);
+    expect(nextOtherToast?.id).not.toBe(otherToast?.id);
+
+    clearRepeatedToastTracking(firstToast!.id);
+
+    expect(rememberTrackedToast(trackRepeatedToast(uploadCompleteToast))).toEqual({
+      count: 2,
+      id: nextToast?.id,
+    });
+  });
 });
