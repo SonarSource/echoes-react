@@ -62,7 +62,7 @@
     "@emotion/styled": "^11.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-intl": "^10.0.0"
+    "react-intl": "^10.0.0 || ^12.0.0"
   },
   "devDependencies": {
     "@babel/core": "7.29.16",
@@ -119,7 +119,7 @@
     "pinst": "3.0.0",
     "react": "19.2.7",
     "react-dom": "19.2.7",
-    "react-intl": "6.7.1",
+    "react-intl": "12.2.2",
     "react-router": "8.5.3",
     "rollup-plugin-license": "3.7.2",
     "storybook": "10.6.2",

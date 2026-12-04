@@ -19,7 +19,7 @@
  */
 
 import { screen } from '@testing-library/react';
-import { createRef } from 'react';
+import { createRef, type ReactElement } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { render } from '~common/helpers/test-utils';
 import { GlobalNavigation } from '..';
@@ -164,7 +164,7 @@ it('should expose the trigger button through its ref', () => {
   expect(screen.getByRole('button', { name: 'Policies' })).toHaveFocus();
 });
 
-const setupWithContext = (component: JSX.Element, pathname = '/') => {
+const setupWithContext = (component: ReactElement, pathname = '/') => {
   return render(
     <MemoryRouter initialEntries={[pathname]}>
       <Routes>

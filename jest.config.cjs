@@ -56,6 +56,8 @@ module.exports = {
   transform: {
     '^.+\\.(t|j)sx?$|^.+\\.mjs$': './config/jest/JestPreprocess.cjs',
   },
-  // react-router (v8+) and its dependencies are ESM-only, so they must be transpiled for Jest
-  transformIgnorePatterns: ['/node_modules/(?!(react-router|@remix-run/route-pattern|cookie-es)/)'],
+  // Jest must transpile these ESM-only packages.
+  transformIgnorePatterns: [
+    '/node_modules/(?!(react-router|@remix-run/route-pattern|cookie-es|react-intl|intl-messageformat|@formatjs/[^/]+)/)',
+  ],
 };
