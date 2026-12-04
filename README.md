@@ -199,6 +199,22 @@ You can do that by adding an exception in your `transformIgnorePatterns`, for ex
 transformIgnorePatterns: [`/node_modules/(?!@sonarsource/echoes-react)`],
 ```
 
+#### Clearing toasts between tests
+
+Toast state outlives mounted providers. Clear it before each test to prevent notifications from a
+previous test appearing when the next provider mounts:
+
+```ts
+import { toast } from '@sonarsource/echoes-react';
+
+beforeEach(() => {
+  toast.dismissAll();
+});
+```
+
+Calling `toast.dismissAll()` dismisses all active toasts and resets their repetition counts.
+Use `toast.dismiss(id)` to dismiss one toast.
+
 ## Contributing
 
 ### VSCode Configuration

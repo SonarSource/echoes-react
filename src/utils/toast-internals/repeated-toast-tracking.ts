@@ -77,7 +77,14 @@ export function trackRepeatedToast(
   return nextState;
 }
 
-export function clearRepeatedToastTracking(repeatedToastId: ToastId) {
+export function clearRepeatedToastTracking(repeatedToastId?: ToastId) {
+  if (!isDefined(repeatedToastId)) {
+    repeatedToastStateByKey.clear();
+    repeatedToastKeyById.clear();
+
+    return;
+  }
+
   const repeatedToastKey = repeatedToastKeyById.get(repeatedToastId);
 
   if (!isDefined(repeatedToastKey)) {

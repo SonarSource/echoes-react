@@ -207,6 +207,10 @@ type ToastFn = {
    * @param id - The unique identifier of the toast to dismiss
    */
   dismiss: (id: ToastId) => void;
+  /**
+   * Dismisses all toast notifications and resets their repetition counts.
+   */
+  dismissAll: () => void;
 };
 
 /**
@@ -283,6 +287,9 @@ type ToastFn = {
  *
  * // Manual dismiss of a toast using its ID
  * toast.dismiss(id);
+ *
+ * // Dismiss all toasts
+ * toast.dismissAll();
  * ```
  */
 export const toast: ToastFn = Object.assign(toastFn, {
@@ -300,6 +307,11 @@ export const toast: ToastFn = Object.assign(toastFn, {
   warning: (params: ToastShortcutParams, ref?: Ref<HTMLDivElement>) =>
     toastFn({ ...params, variety: 'warning' }, ref),
   dismiss: (id: ToastId) => sonnerToast.dismiss(id),
+  dismissAll: () => {
+    clearRepeatedToastTracking();
+
+    return sonnerToast.dismiss();
+  },
   backgroundTask: (params: ToastShortcutParams, ref?: Ref<HTMLDivElement>) =>
     toastFn({ ...params, variety: 'background-task' }, ref),
 });

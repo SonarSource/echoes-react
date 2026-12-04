@@ -152,6 +152,31 @@ describe('toast utility - dismissal and interaction', () => {
     expect(onAutoClose).not.toHaveBeenCalled();
   });
 
+  it('should dismiss all toasts', async () => {
+    render(<div />);
+
+    trackToastId(toast.info({ description: 'First notification' }));
+
+    trackToastId(
+      toast.warning({
+        description: 'Persistent notification',
+        duration: ToastDuration.Infinite,
+        isDismissable: true,
+      }),
+    );
+
+    expect(await screen.findByText('Persistent notification')).toBeInTheDocument();
+    expect(screen.getByText('First notification')).toBeInTheDocument();
+
+    act(() => {
+      toast.dismissAll();
+    });
+
+    await waitForElementToBeRemoved(() => screen.queryByText('Persistent notification'));
+
+    expect(screen.queryByText('First notification')).not.toBeInTheDocument();
+  });
+
   it('should handle action button clicks and dismissal', async () => {
     const actionToastMessage = 'Action toast';
     const actionHandler = jest.fn();
