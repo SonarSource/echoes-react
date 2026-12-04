@@ -69,7 +69,7 @@ export function render(
 }
 
 export const renderWithMemoryRouter = (
-  ui: JSX.Element,
+  ui: React.ReactElement,
   initialEntries = ['/initial'],
   options?: RenderOptions,
   userEventOptions?: UserEventsOptions,

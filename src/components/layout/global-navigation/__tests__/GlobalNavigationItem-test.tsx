@@ -19,6 +19,7 @@
  */
 
 import { screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { render } from '~common/helpers/test-utils';
 import { GlobalNavigation } from '..';
@@ -55,7 +56,7 @@ it('should render without active indicator when forced', () => {
   expect(screen.getByRole('link')).not.toHaveAttribute('data-active');
 });
 
-const setupWithContext = (component: JSX.Element) => {
+const setupWithContext = (component: ReactElement) => {
   return render(
     <MemoryRouter initialEntries={['/']}>
       <Routes>

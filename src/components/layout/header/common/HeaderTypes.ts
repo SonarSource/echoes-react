@@ -18,7 +18,7 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
-import { ReactNode } from 'react';
+import { type JSX, ReactNode } from 'react';
 import { TextNode } from '~types/utils';
 
 export enum PageHeaderArea {
