@@ -19,30 +19,19 @@
  */
 
 import styled from '@emotion/styled';
-import { Ref } from 'react';
+import { ReactNode, Ref } from 'react';
 import { useIntl } from 'react-intl';
 import { DismissButton } from '~common/components/DismissButton';
 import { truncate } from '~common/helpers/styles';
+import { isDefined } from '~common/helpers/types';
 import { cssVar } from '~utils/design-tokens';
 import { Label } from '../typography';
 
-export interface FilterTagProps {
-  /**
-   * The label content displayed inside the filter tag.
-   */
-  children: string;
-
+interface FilterTagBaseProps {
   /**
    * Optional CSS class name applied to the root element.
    */
   className?: string;
-
-  /**
-   * Accessible label for the dismiss button. Should describe what filter will be removed,
-   * e.g. "Remove severity filter".
-   * @defaultValue "Remove {filter} filter" where {filter} is the children prop
-   */
-  labelDismiss?: string;
 
   /**
    * Called when the user clicks the dismiss button to remove the filter.
@@ -53,6 +42,22 @@ export interface FilterTagProps {
   ref?: Ref<HTMLDivElement>;
 }
 
+export type FilterTagProps = FilterTagBaseProps & {
+  /**
+   * The label content displayed inside the filter tag. Long inline text is truncated
+   * with an ellipsis; block or flex content may be clipped instead.
+   */
+  children: ReactNode;
+  /**
+   * Accessible label describing the filter to remove, e.g. "Remove severity filter".
+   * Required for non-string children. For string children, defaults to "Remove {filter} filter".
+   */
+  labelDismiss?: string;
+} & (
+    | { children: string; labelDismiss?: string }
+    | { children: Exclude<ReactNode, string>; labelDismiss: string }
+  );
+
 /**
  * FilterTag displays an active filter criterion with a dismiss button.
  * Use it to show currently applied filters that users can remove.
@@ -61,22 +66,32 @@ export function FilterTag(props: Readonly<FilterTagProps>) {
   const { children, labelDismiss, onDismiss, className, ref, ...restProps } = props;
   const { formatMessage } = useIntl();
 
+  let dismissLabel: string;
+  if (isDefined(labelDismiss)) {
+    dismissLabel = labelDismiss;
+  } else if (typeof children === 'string') {
+    dismissLabel = formatMessage(
+      {
+        id: 'filter.tag.dismiss',
+        defaultMessage: 'Remove {filter} filter',
+        description:
+          'Accessible label for the dismiss button of a filter tag, where {filter} is the name of the filter to be removed',
+      },
+      { filter: children },
+    );
+  } else {
+    dismissLabel = formatMessage({
+      id: 'filter.tag.dismiss.generic',
+      defaultMessage: 'Remove filter',
+      description: 'Accessible label for the dismiss button of a filter tag',
+    });
+  }
+
   return (
     <FilterTagWrapper {...restProps} className={className} ref={ref}>
-      <FilterTagLabel as="span">{children}</FilterTagLabel>
+      <FilterTagLabel as="div">{children}</FilterTagLabel>
       <DismissButton
-        ariaLabel={
-          labelDismiss ??
-          formatMessage(
-            {
-              id: 'filter.tag.dismiss',
-              defaultMessage: 'Remove {filter} filter',
-              description:
-                'Accessible label for the dismiss button of a filter tag, where {filter} is the name of the filter to be removed',
-            },
-            { filter: children },
-          )
-        }
+        ariaLabel={dismissLabel}
         hasVisibleStateStyles
         onClick={onDismiss}
         size="small"
