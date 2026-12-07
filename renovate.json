@@ -68,6 +68,12 @@
       "dependencyDashboardApproval": true
     },
     {
+      "description": "ECHOES-1528 joyride v3 requires code changes",
+      "matchPackageNames": ["react-joyride"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
       "description": "Review ESLint major updates for compatibility with Oxlint's JS plugins.",
       "extends": ["packages:eslint"],
       "matchUpdateTypes": ["major"],
