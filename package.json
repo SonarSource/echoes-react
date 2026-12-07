@@ -152,6 +152,12 @@
   "resolutions": {
     "@radix-ui/react-compose-refs": "1.1.2",
     "ast-types": "0.16.1",
-    "axe-core": "4.14.1"
+    "axe-core": "4.14.1",
+    "minimatch@npm:^9.0.3": "11.0.10",
+    "minimatch@npm:^9.0.4": "11.0.10",
+    "minimatch@npm:^10.0.1": "11.0.10",
+    "minimatch@npm:^10.1.1": "11.0.10",
+    "minimatch@npm:^10.2.2": "11.0.10",
+    "undici@npm:^7.19.1": "7.30.2"
   }
 }
