@@ -137,6 +137,13 @@ export type FileInputProps = PropsWithLabels<
  *
  * The selected file name (or the number of selected files) is displayed next to the button,
  * which turns into a "Clear" button to reset the selection.
+ *
+ * **Labelling**
+ *
+ * Prefer the `label`, `ariaLabel` or `ariaLabelledBy` props: the button is then named after the
+ * field and its action (e.g. "Private key Choose file"). An external `<label htmlFor>` targeting
+ * the `id` of this component opens the file picker, but it is attached to the hidden native input,
+ * so assistive technologies announce the button without it.
  */
 export function FileInput(props: Readonly<FileInputProps>) {
   const {
