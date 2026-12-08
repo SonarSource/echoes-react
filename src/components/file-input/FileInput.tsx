@@ -246,7 +246,10 @@ export function FileInput(props: Readonly<FileInputProps>) {
           onClick={handleButtonClick}>
           <span id={buttonTextId}>{buttonLabel}</span>
         </Button>
-        <FileInputSelection isSubtle>{selectionLabel}</FileInputSelection>
+        {/* Always mounted so assistive technologies announce selection changes while focus stays on the button */}
+        <FileInputSelection aria-live="polite" isSubtle>
+          {selectionLabel}
+        </FileInputSelection>
         <FileInputNative
           accept={accept}
           aria-hidden
