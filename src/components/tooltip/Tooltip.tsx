@@ -19,8 +19,9 @@
  */
 
 import styled from '@emotion/styled';
+import * as radixSlot from '@radix-ui/react-slot';
 import * as radixTooltip from '@radix-ui/react-tooltip';
-import { ReactElement, ReactNode, Ref, forwardRef, useContext } from 'react';
+import { ComponentProps, ReactElement, ReactNode, Ref, useContext } from 'react';
 import { isDefined } from '~common/helpers/types';
 import { cssVar } from '~utils/design-tokens';
 import { THEME_DATA_ATTRIBUTE, ThemeContext } from '~utils/theme';
@@ -65,9 +66,20 @@ export interface TooltipProps {
    */
   delayDuration?: number;
   /**
+   * Prevents the tooltip from adding an accessible description to the trigger.
+   * Use only when its content is available through the trigger's accessible name.
+   * Consumer-provided descriptions are preserved.
+   * @defaultValue false
+   */
+  disableDescription?: boolean;
+  /**
    * Used to control/override the visibility of the tooltip, optional and not needed in most cases.
    */
   isOpen?: boolean;
+  /**
+   * Ref forwarded to the tooltip trigger.
+   */
+  ref?: Ref<HTMLElement>;
   /**
    * The preferred side of the trigger to render against when open. Will be reversed when collisions occur.
    * @defaultValue 'top'
@@ -99,8 +111,20 @@ const ARROW_PADDING = 12;
  *
  * Since the tooltips are appended to the body, they are in the root Stacking Context. If other elements are also there, the z-index will determine which appears on top. By creating a new Stacking Context for your app, it ensures that z-indexed elements will stay within that context, while tooltips will be painted on top, in the parent Stacking Context.
  */
-export const Tooltip = forwardRef<HTMLElement, TooltipProps>((props, ref) => {
-  const { align, children, content, delayDuration, isOpen, side, ...radixProps } = props;
+export function Tooltip(props: Readonly<TooltipProps>) {
+  const {
+    align,
+    children,
+    content,
+    delayDuration,
+    disableDescription = false,
+    isOpen,
+    ref,
+    side,
+    ...restProps
+  } = props;
+
+  const { 'aria-describedby': originalDescribedBy }: radixTooltip.TooltipTriggerProps = restProps;
   const theme = useContext(ThemeContext);
   const themeOverrideProp = isDefined(theme) ? { [THEME_DATA_ATTRIBUTE]: theme } : {};
 
@@ -117,8 +141,12 @@ export const Tooltip = forwardRef<HTMLElement, TooltipProps>((props, ref) => {
 
   return (
     <radixTooltip.Root delayDuration={delayDuration} open={isOpen}>
-      <radixTooltip.Trigger asChild ref={ref as Ref<HTMLButtonElement> | undefined} {...radixProps}>
-        {children}
+      <radixTooltip.Trigger asChild ref={ref as Ref<HTMLButtonElement> | undefined} {...restProps}>
+        <TooltipTrigger
+          disableDescription={disableDescription}
+          originalDescribedBy={originalDescribedBy}>
+          {children}
+        </TooltipTrigger>
       </radixTooltip.Trigger>
       <radixTooltip.Portal>
         <TooltipContent
@@ -133,9 +161,33 @@ export const Tooltip = forwardRef<HTMLElement, TooltipProps>((props, ref) => {
       </radixTooltip.Portal>
     </radixTooltip.Root>
   );
-});
+}
 
 Tooltip.displayName = 'Tooltip';
+
+interface TooltipTriggerProps extends ComponentProps<typeof radixSlot.Root> {
+  disableDescription: boolean;
+  originalDescribedBy: radixTooltip.TooltipTriggerProps['aria-describedby'];
+}
+
+/** @internal */
+function TooltipTrigger({
+  'aria-describedby': describedBy, // injected by Radix's asChild
+  children,
+  disableDescription,
+  originalDescribedBy,
+  ...restProps // other trigger props injected by Radix's asChild
+}: Readonly<TooltipTriggerProps>) {
+  return (
+    <radixSlot.Root
+      {...restProps}
+      aria-describedby={disableDescription ? originalDescribedBy : describedBy}>
+      {children}
+    </radixSlot.Root>
+  );
+}
+
+TooltipTrigger.displayName = 'TooltipTrigger';
 
 const StyledTooltipContent = styled(TextTypographyStyle)`
   box-sizing: border-box;

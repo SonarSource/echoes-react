@@ -19,8 +19,8 @@
  */
 
 import { matchers } from '@emotion/jest';
-import { screen } from '@testing-library/react';
-import { ComponentProps } from 'react';
+import { act, screen } from '@testing-library/react';
+import { ComponentProps, createRef } from 'react';
 import { render } from '~common/helpers/test-utils';
 import { Theme } from '~generated/themes';
 import { ThemeProvider } from '~utils/theme';
@@ -29,16 +29,96 @@ import { Tooltip } from '../Tooltip';
 expect.extend(matchers);
 
 it('toggles when trigger is hovered', async () => {
-  const { user } = setupTooltip();
+  const { baseElement, user } = setupTooltip();
+  const trigger = screen.getByRole('button', { name: 'Trigger' });
 
   expect(screen.queryByRole('tooltip', { name: 'content' })).not.toBeInTheDocument();
+  expect(trigger).not.toHaveAccessibleDescription();
 
-  await user.hover(screen.getByText('Trigger'));
+  await user.hover(trigger);
   expect(await screen.findByRole('tooltip', { name: 'content' })).toBeInTheDocument();
+  expect(trigger).toHaveAccessibleDescription('content');
+
+  await expectNoTooltipA11yViolations(baseElement);
 
   await user.keyboard('[Escape]');
   expect(screen.queryByRole('tooltip', { name: 'content' })).not.toBeInTheDocument();
+  expect(trigger).not.toHaveAccessibleDescription();
 });
+
+it('does not repeat the trigger name when descriptions are disabled', async () => {
+  const { baseElement, user } = setupTooltip({ content: 'Trigger', disableDescription: true });
+  const trigger = screen.getByRole('button', { name: 'Trigger' });
+
+  await user.hover(trigger);
+
+  expect(await screen.findByRole('tooltip', { name: 'Trigger' })).toBeInTheDocument();
+  expect(trigger).toHaveAccessibleName('Trigger');
+  expect(trigger).not.toHaveAccessibleDescription();
+
+  await expectNoTooltipA11yViolations(baseElement);
+});
+
+it.each([
+  [undefined, 'Trigger context Tooltip context content'],
+  [false, 'Trigger context Tooltip context content'],
+  [true, 'Trigger context Tooltip context'],
+])(
+  'preserves caller descriptions with disableDescription=%s',
+  async (disableDescription, description) => {
+    const { user } = setupDescribedTooltip(disableDescription);
+    const trigger = screen.getByRole('button', { name: 'Trigger' });
+
+    expect(trigger).toHaveAccessibleDescription('Trigger context Tooltip context');
+
+    await user.hover(trigger);
+
+    expect(await screen.findByRole('tooltip', { name: 'content' })).toBeInTheDocument();
+    expect(trigger).toHaveAccessibleDescription(description);
+
+    await user.keyboard('[Escape]');
+
+    expect(trigger).toHaveAccessibleDescription('Trigger context Tooltip context');
+  },
+);
+
+it.each([false, true])(
+  'keeps refs and keyboard handlers with disableDescription=%s',
+  async (disableDescription) => {
+    const ref = createRef<HTMLElement>();
+    const childRef = createRef<HTMLButtonElement>();
+    const onBlur = jest.fn();
+    const onFocus = jest.fn();
+    const onKeyDown = jest.fn();
+
+    const { user } = setupTooltip(
+      { content: 'Trigger', disableDescription, ref },
+      { onBlur, onFocus, onKeyDown, ref: childRef },
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Trigger' });
+
+    expect(ref.current).toBe(trigger);
+    expect(childRef.current).toBe(trigger);
+
+    await user.tab();
+
+    expect(await screen.findByRole('tooltip', { name: 'Trigger' })).toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+    expect(onFocus).toHaveBeenCalledTimes(1);
+
+    await user.keyboard('[Escape]');
+
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+    expect(onKeyDown).toHaveBeenCalledWith(expect.objectContaining({ key: 'Escape' }));
+
+    await user.tab();
+
+    expect(trigger).not.toHaveFocus();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  },
+);
 
 it('lets long, unbreakable content wrap instead of overflowing the tooltip', async () => {
   const longContent = 'a'.repeat(100);
@@ -86,10 +166,45 @@ it('can override the theme', async () => {
   expect((await screen.findAllByText('content'))[0]).toHaveAttribute('data-echoes-theme', 'dark');
 });
 
-function setupTooltip(props: Partial<ComponentProps<typeof Tooltip>> = {}) {
+function setupTooltip(
+  props: Readonly<Partial<ComponentProps<typeof Tooltip>>> = {},
+  triggerProps: Readonly<ComponentProps<'button'>> = {},
+) {
   return render(
     <Tooltip content="content" {...props}>
-      <button type="button">Trigger</button>
+      <button {...triggerProps} type="button">
+        Trigger
+      </button>
     </Tooltip>,
   );
+}
+
+function setupDescribedTooltip(disableDescription?: boolean) {
+  return render(
+    <>
+      <Tooltip
+        aria-describedby="tooltip-context"
+        content="content"
+        disableDescription={disableDescription}>
+        <button aria-describedby="trigger-context" type="button">
+          Trigger
+        </button>
+      </Tooltip>
+
+      <span id="trigger-context">Trigger context</span>
+
+      <span id="tooltip-context">Tooltip context</span>
+    </>,
+  );
+}
+
+async function expectNoTooltipA11yViolations(baseElement: HTMLElement) {
+  await act(async () => {
+    await expect(baseElement).toHaveNoA11yViolations({
+      rules: {
+        // Page landmark containment requires a full-page fixture
+        region: { enabled: false },
+      },
+    });
+  });
 }

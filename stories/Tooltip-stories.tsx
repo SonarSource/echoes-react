@@ -20,16 +20,27 @@
 
 import styled from '@emotion/styled';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button, Link, LinkStandalone, Tooltip, TooltipSide } from '../src';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Button,
+  Divider,
+  Link,
+  LinkStandalone,
+  Table,
+  Tooltip,
+  type TooltipProps,
+  TooltipSide,
+} from '../src';
 import { BasicWrapper } from './helpers/BasicWrapper';
 
+import { isDefined } from '~common/helpers/types';
 import { cssVar } from '~utils/design-tokens';
 
 const meta: Meta<typeof Tooltip> = {
   component: Tooltip,
   title: 'Echoes Components/Tooltip',
   parameters: {
-    controls: { exclude: ['children'] },
+    controls: { exclude: ['children', 'ref'] },
   },
 };
 
@@ -59,6 +70,27 @@ export const Basic: Story = {
       </Tooltip>
     </BasicWrapper>
   ),
+};
+
+export const TruncatedName: Story = {
+  args: {
+    content: 'A portfolio name that is deliberately long enough to be truncated in this example',
+    disableDescription: true,
+    isOpen: true,
+  },
+  argTypes: {
+    content: { control: 'text' },
+    disableDescription: { control: 'boolean' },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Toggle `disableDescription` to compare the live accessibility readout. The tooltip stays open.',
+      },
+    },
+  },
+  render: (args: Readonly<TooltipProps>) => <TooltipTruncatedName {...args} />,
 };
 
 export const OverflowHidden: Story = {
@@ -97,6 +129,113 @@ export const OverflowHidden: Story = {
     </div>
   ),
 };
+
+function TooltipTruncatedName(args: Readonly<TooltipProps>) {
+  const linkRef = useRef<HTMLAnchorElement>(null);
+  const [accessibleName, setAccessibleName] = useState('');
+  const [accessibleDescription, setAccessibleDescription] = useState('');
+  const [describedBy, setDescribedBy] = useState('');
+
+  useEffect(() => {
+    const updateProperties = () => {
+      const link = linkRef.current;
+
+      if (!isDefined(link)) {
+        return;
+      }
+
+      const descriptionIds = link.getAttribute('aria-describedby') ?? '';
+
+      const description = descriptionIds
+        .split(/\s+/)
+        .map((id) => link.ownerDocument.getElementById(id)?.textContent)
+        .join(' ');
+
+      setAccessibleName(link.textContent ?? '');
+      setAccessibleDescription(description);
+      setDescribedBy(descriptionIds);
+    };
+
+    const observer = new MutationObserver(updateProperties);
+
+    observer.observe(globalThis.document.body, {
+      attributeFilter: ['aria-describedby'],
+      attributes: true,
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+
+    updateProperties();
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <BasicWrapper>
+      <Tooltip {...args}>
+        <TooltipTruncatedLink ref={linkRef} to="#">
+          {args.content}
+        </TooltipTruncatedLink>
+      </Tooltip>
+
+      <TooltipReadoutDivider />
+
+      <p>
+        Toggle <code>disableDescription</code> to compare the values below.
+      </p>
+
+      <Table ariaLabel="Link accessibility properties" gridTemplate="max-content minmax(0, 1fr)">
+        <Table.Header>
+          <Table.Row>
+            <Table.ColumnHeaderCell label="Property" />
+
+            <Table.ColumnHeaderCell label="Value" />
+          </Table.Row>
+        </Table.Header>
+
+        <Table.Body>
+          <Table.Row>
+            <Table.RowHeaderCell content="Accessible name (link text in this story)" />
+
+            <Table.CellText content={accessibleName || '(none)'} />
+          </Table.Row>
+
+          <Table.Row>
+            <Table.RowHeaderCell content="Accessible description" />
+
+            <Table.CellText content={accessibleDescription || '(none)'} />
+          </Table.Row>
+
+          <Table.Row>
+            <Table.RowHeaderCell content="aria-describedby" />
+
+            <Table.CellText content={describedBy || '(none)'} />
+          </Table.Row>
+        </Table.Body>
+      </Table>
+    </BasicWrapper>
+  );
+}
+
+TooltipTruncatedName.displayName = 'TooltipTruncatedName';
+
+const TooltipReadoutDivider = styled(Divider)`
+  margin-block: ${cssVar('dimension-space-400')};
+  width: 50%;
+`;
+
+TooltipReadoutDivider.displayName = 'TooltipReadoutDivider';
+
+const TooltipTruncatedLink = styled(LinkStandalone)`
+  display: block;
+  max-width: ${cssVar('dimension-width-5000')};
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+TooltipTruncatedLink.displayName = 'TooltipTruncatedLink';
 
 const Wrapper = styled.div`
   display: flex;
