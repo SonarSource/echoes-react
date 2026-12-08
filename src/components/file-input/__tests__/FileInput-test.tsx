@@ -47,13 +47,55 @@ it('should render a labelled button and the empty state text', () => {
 
 it('should open the file picker from the button and from the label', async () => {
   const { getNativeInput, user } = setupFileInput();
-  const click = jest.spyOn(getNativeInput(), 'click');
+  const onNativeClick = jest.fn();
+  getNativeInput().addEventListener('click', onNativeClick);
 
   await user.click(screen.getByRole('button', { name: /Choose file/ }));
-  expect(click).toHaveBeenCalledTimes(1);
+  expect(onNativeClick).toHaveBeenCalledTimes(1);
 
   await user.click(screen.getByText('Backup'));
-  expect(click).toHaveBeenCalledTimes(2);
+  expect(onNativeClick).toHaveBeenCalledTimes(2);
+});
+
+it('should not clear an existing selection when the label is clicked', async () => {
+  const onFileSelected = jest.fn();
+  const { getNativeInput, user } = setupFileInput({ onFileSelected });
+  const onNativeClick = jest.fn();
+
+  await user.upload(getNativeInput(), FILE_A);
+  getNativeInput().addEventListener('click', onNativeClick);
+  onFileSelected.mockClear();
+
+  await user.click(screen.getByText('Backup'));
+
+  expect(onNativeClick).toHaveBeenCalledTimes(1);
+  expect(onFileSelected).not.toHaveBeenCalled();
+  expect(screen.getByText('private-key.pem')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Backup Clear' })).toBeInTheDocument();
+});
+
+it('should reset the selection when the parent form is reset', async () => {
+  const onFileSelected = jest.fn();
+  const view = render(
+    <form data-testid="form">
+      <FileInput data-testid="native-input" label="Backup" onFileSelected={onFileSelected} />
+      <button type="reset">Reset</button>
+    </form>,
+  );
+
+  await view.user.upload(screen.getByTestId('native-input'), FILE_A);
+  expect(screen.getByText('private-key.pem')).toBeInTheDocument();
+
+  // user-event fakes the `files` property, emulate what a native reset does to the input
+  Object.defineProperty(screen.getByTestId('native-input'), 'files', {
+    configurable: true,
+    value: [],
+  });
+  await view.user.click(screen.getByRole('button', { name: 'Reset' }));
+
+  expect(await screen.findByText('No file selected')).toBeInTheDocument();
+  expect(onFileSelected).toHaveBeenLastCalledWith(undefined);
+  expect(screen.getByRole('button', { name: 'Backup Choose file' })).toBeInTheDocument();
 });
 
 it('should open the file picker with the keyboard', async () => {

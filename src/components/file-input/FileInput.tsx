@@ -18,7 +18,15 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 import styled from '@emotion/styled';
-import { ChangeEvent, InputHTMLAttributes, Ref, useCallback, useId, useState } from 'react';
+import {
+  ChangeEvent,
+  InputHTMLAttributes,
+  Ref,
+  useCallback,
+  useEffect,
+  useId,
+  useState,
+} from 'react';
 import { IntlShape, useIntl } from 'react-intl';
 import { isDefined } from '~common/helpers/types';
 import { useForwardedRef } from '~common/helpers/useForwardedRef';
@@ -203,6 +211,34 @@ export function FileInput(props: Readonly<FileInputProps>) {
     notifySelection([]);
   }, [hasSelection, inputRef, notifySelection]);
 
+  // `form.reset()` empties the native input without firing a `change` event, so the selection
+  // would stay displayed. The input is only emptied after the `reset` event, hence the timeout.
+  useEffect(() => {
+    const form = inputRef.current?.form;
+
+    if (!hasSelection || !isDefined(form)) {
+      return undefined;
+    }
+
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+
+    const handleFormReset = () => {
+      timeout = setTimeout(() => {
+        if (inputRef.current?.files?.length === 0) {
+          setSelectedFiles([]);
+          notifySelection([]);
+        }
+      }, 0);
+    };
+
+    form.addEventListener('reset', handleFormReset);
+
+    return () => {
+      form.removeEventListener('reset', handleFormReset);
+      clearTimeout(timeout);
+    };
+  }, [hasSelection, inputRef, notifySelection]);
+
   const buttonLabel = getButtonLabel({ hasSelection, intl, isMultiple, labelChoose, labelClear });
 
   const selectionLabel = getSelectionLabel({
@@ -215,7 +251,10 @@ export function FileInput(props: Readonly<FileInputProps>) {
 
   // The button is the interactive control. Its accessible name combines the field label with the
   // button text, so screen reader users hear both what the field is and what the button does.
-  const buttonTextId = `${controlId}-button-text`;
+  // The label itself targets the native input (`controlId`), so clicking it always opens the file
+  // picker and never triggers the button's "clear" action.
+  const buttonId = `${controlId}-button`;
+  const buttonTextId = `${buttonId}-text`;
   const buttonLabelledBy = isDefined(label) ? `${labelId} ${buttonTextId}` : undefined;
 
   return (
@@ -241,7 +280,7 @@ export function FileInput(props: Readonly<FileInputProps>) {
             isDefined(ariaLabelledBy) ? `${ariaLabelledBy} ${buttonTextId}` : buttonLabelledBy
           }
           ariaLabel={ariaLabel}
-          id={controlId}
+          id={buttonId}
           isDisabled={isDisabled}
           onClick={handleButtonClick}>
           <span id={buttonTextId}>{buttonLabel}</span>
@@ -254,6 +293,7 @@ export function FileInput(props: Readonly<FileInputProps>) {
           accept={accept}
           aria-hidden
           disabled={isDisabled}
+          id={controlId}
           multiple={isMultiple}
           onChange={handleChange}
           ref={setInputRef}
