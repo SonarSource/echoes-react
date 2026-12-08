@@ -86,6 +86,23 @@ it('should select a single file, display its name and clear it', async () => {
   expect(screen.getByRole('button', { name: 'Backup Choose file' })).toHaveFocus();
 });
 
+it('should announce selection changes through a polite live region while focus stays on the button', async () => {
+  const { getNativeInput, user } = setupFileInput({ isMultiple: true });
+
+  // The live region is already mounted with the neutral default text, and it must be the same
+  // element whose content changes, otherwise assistive technologies would not announce the update
+  const status = screen.getByText('No file selected');
+  expect(status).toHaveAttribute('aria-live', 'polite');
+
+  await user.upload(getNativeInput(), [FILE_B, FILE_C]);
+  expect(status).toHaveTextContent('2 files selected');
+
+  await user.click(screen.getByRole('button', { name: 'Backup Clear' }));
+  expect(status).toHaveTextContent('No file selected');
+  expect(status).toHaveAttribute('aria-live', 'polite');
+  expect(screen.getByRole('button', { name: 'Backup Choose files' })).toHaveFocus();
+});
+
 it('should clear the selection with the keyboard', async () => {
   const onFileSelected = jest.fn();
   const { getNativeInput, user } = setupFileInput({ onFileSelected });
