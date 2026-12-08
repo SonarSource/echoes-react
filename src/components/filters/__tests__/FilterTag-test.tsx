@@ -19,6 +19,7 @@
  */
 
 import { screen } from '@testing-library/react';
+import { IntlProvider } from 'react-intl';
 import { render } from '~common/helpers/test-utils';
 import { FilterTag, FilterTagProps } from '../FilterTag';
 
@@ -35,6 +36,114 @@ describe('FilterTag', () => {
     renderFilterTag();
 
     expect(screen.getByRole('button', { name: 'Remove Severity filter' })).toBeInTheDocument();
+  });
+
+  it('uses a fallback when an untyped caller passes a null dismiss label', () => {
+    const stringProps: FilterTagProps = {
+      children: 'Severity',
+      // @ts-expect-error null is not a valid dismiss label.
+      labelDismiss: null,
+      onDismiss: jest.fn(),
+    };
+    const nodeProps: FilterTagProps = {
+      children: <strong>High</strong>,
+      // @ts-expect-error null is not a valid dismiss label.
+      labelDismiss: null,
+      onDismiss: jest.fn(),
+    };
+
+    render(
+      <>
+        <FilterTag {...stringProps} />
+        <FilterTag {...nodeProps} />
+      </>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Remove Severity filter' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove filter' })).toBeInTheDocument();
+  });
+
+  it('renders React node children with a descriptive dismiss label', async () => {
+    const onDismiss = jest.fn();
+    const { container, user } = render(
+      <FilterTag labelDismiss="Remove high severity filter" onDismiss={onDismiss}>
+        Severity: <strong>High</strong>
+      </FilterTag>,
+    );
+
+    expect(screen.getByText('High').tagName).toBe('STRONG');
+    expect(screen.getByRole('button', { name: 'Remove high severity filter' })).toBeInTheDocument();
+    await expect(container).toHaveNoA11yViolations();
+    await user.click(screen.getByRole('button', { name: 'Remove high severity filter' }));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders a horizontal rule in React node children', async () => {
+    const { container } = render(
+      <FilterTag labelDismiss="Remove high severity filter" onDismiss={jest.fn()}>
+        Severity
+        <hr />
+        High
+      </FilterTag>,
+    );
+
+    expect(screen.getByRole('separator')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove high severity filter' })).toBeInTheDocument();
+    await expect(container).toHaveNoA11yViolations();
+  });
+
+  it('accepts numeric children', () => {
+    render(
+      <FilterTag labelDismiss="Remove 42 filter" onDismiss={jest.fn()}>
+        {42}
+      </FilterTag>,
+    );
+
+    expect(screen.getByText('42')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove 42 filter' })).toBeInTheDocument();
+  });
+
+  it('uses the custom dismiss label for React node children', () => {
+    render(
+      <FilterTag labelDismiss="Remove high severity filter" onDismiss={jest.fn()}>
+        <strong>High</strong>
+      </FilterTag>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Remove high severity filter' })).toBeInTheDocument();
+  });
+
+  it('requires a dismiss label for non-string children in TypeScript but falls back at runtime', async () => {
+    const onDismiss = jest.fn();
+    // @ts-expect-error Non-string children require a dismiss label.
+    const invalidProps: FilterTagProps = { children: <strong>High</strong>, onDismiss };
+    // @ts-expect-error Numeric children also require a dismiss label.
+    const invalidNumberProps: FilterTagProps = { children: 42, onDismiss };
+
+    const { user } = render(
+      <>
+        <FilterTag {...invalidProps} />
+        <FilterTag {...invalidNumberProps} />
+      </>,
+    );
+    const [richButton, numberButton] = screen.getAllByRole('button', { name: 'Remove filter' });
+
+    await user.click(richButton);
+    await user.click(numberButton);
+    expect(onDismiss).toHaveBeenCalledTimes(2);
+  });
+
+  it('localizes the fallback dismiss label', () => {
+    // @ts-expect-error Non-string children require a dismiss label.
+    const invalidProps: FilterTagProps = { children: <strong>High</strong>, onDismiss: jest.fn() };
+
+    render(
+      <IntlProvider locale="fr" messages={{ 'filter.tag.dismiss.generic': 'Retirer le filtre' }}>
+        <FilterTag {...invalidProps} />
+      </IntlProvider>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Retirer le filtre' })).toBeInTheDocument();
   });
 
   it('calls onDismiss when the dismiss button is clicked', async () => {
@@ -57,21 +166,27 @@ describe('FilterTag', () => {
   });
 
   it('forwards extra props to the root element', () => {
-    renderFilterTag({ 'data-testid': 'my-tag' } as Partial<FilterTagProps>);
+    renderFilterTag({ 'data-testid': 'my-tag' });
 
     expect(screen.getByTestId('my-tag')).toBeInTheDocument();
   });
 
   it('accepts a custom className', () => {
-    renderFilterTag({ className: 'my-tag', 'data-testid': 'root' } as Partial<FilterTagProps>);
+    renderFilterTag({ className: 'my-tag', 'data-testid': 'root' });
 
     expect(screen.getByTestId('root')).toHaveClass('my-tag');
   });
 });
 
-function renderFilterTag(props: Partial<FilterTagProps> = {}) {
+// This helper accepts string children only
+function renderFilterTag(
+  props: Partial<Omit<FilterTagProps, 'children'>> & {
+    children?: string;
+    'data-testid'?: string;
+  } = {},
+) {
   return render(
-    <FilterTag onDismiss={jest.fn()} {...props}>
+    <FilterTag {...props} onDismiss={props.onDismiss ?? jest.fn()}>
       {props.children ?? 'Severity'}
     </FilterTag>,
   );
