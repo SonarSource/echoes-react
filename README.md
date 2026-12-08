@@ -62,9 +62,11 @@ To use custom brand values, create your own CSS file instead of importing the de
 #### Fonts
 
 The Sonar 27 brand CSS (`@sonarsource/echoes-react/styles/sonar-27.css`) bundles the Geist 1.7.2
-variable sans and monospace fonts locally and loads them automatically. No network font request is
-required. Both fonts are distributed under the SIL Open Font License 1.1. Optical sizing is enabled
-globally for variable Geist.
+variable sans and monospace fonts as local assets. The browser fetches each font from the app when
+needed, without contacting a third-party font service. Both fonts are distributed under the SIL Open
+Font License 1.1.
+
+Echoes enables automatic optical sizing across brands for fonts that support it.
 
 Other brand CSS may reference fonts that are not bundled. Client projects using those brands must
 provide the fonts themselves. If possible, use the CDN:

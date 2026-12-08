@@ -255,7 +255,7 @@
       },
       "semi-bold": {
         "$type": "fontWeights",
-        "$value": "{echoes.fontWeight.medium}"
+        "$value": "600"
       },
       "regular": {
         "$type": "fontWeights",
@@ -338,7 +338,7 @@
             "$type": "typography",
             "$value": {
               "fontFamily": "{echoes.fontFamily.sans}",
-              "fontWeight": "{echoes.fontWeight.semi-bold}",
+              "fontWeight": "{echoes.fontWeight.medium}",
               "lineHeight": "{echoes.lineHeight.20}",
               "fontSize": "{echoes.fontSize.20}"
             }
@@ -376,7 +376,7 @@
             "$type": "typography",
             "$value": {
               "fontFamily": "{echoes.fontFamily.sans}",
-              "fontWeight": "{echoes.fontWeight.semi-bold}",
+              "fontWeight": "{echoes.fontWeight.medium}",
               "lineHeight": "{echoes.lineHeight.10}",
               "fontSize": "{echoes.fontSize.10}"
             }
@@ -396,7 +396,7 @@
             "$type": "typography",
             "$value": {
               "fontFamily": "{echoes.fontFamily.sans}",
-              "fontWeight": "{echoes.fontWeight.semi-bold}",
+              "fontWeight": "{echoes.fontWeight.medium}",
               "lineHeight": "{echoes.lineHeight.30}",
               "fontSize": "{echoes.fontSize.30}"
             }
@@ -426,7 +426,7 @@
           "$type": "typography",
           "$value": {
             "fontFamily": "{echoes.fontFamily.sans}",
-            "fontWeight": "600",
+            "fontWeight": "{echoes.fontWeight.semi-bold}",
             "lineHeight": "{echoes.lineHeight.30}",
             "fontSize": "{echoes.fontSize.30}"
           }
@@ -435,7 +435,7 @@
           "$type": "typography",
           "$value": {
             "fontFamily": "{echoes.fontFamily.sans}",
-            "fontWeight": "600",
+            "fontWeight": "{echoes.fontWeight.semi-bold}",
             "lineHeight": "{echoes.lineHeight.40}",
             "fontSize": "{echoes.fontSize.40}"
           }
@@ -444,7 +444,7 @@
           "$type": "typography",
           "$value": {
             "fontFamily": "{echoes.fontFamily.sans}",
-            "fontWeight": "600",
+            "fontWeight": "{echoes.fontWeight.semi-bold}",
             "lineHeight": "{echoes.lineHeight.50}",
             "fontSize": "{echoes.fontSize.50}"
           }
@@ -484,7 +484,7 @@
           "$type": "typography",
           "$value": {
             "fontFamily": "{echoes.fontFamily.sans}",
-            "fontWeight": "{echoes.fontWeight.semi-bold}",
+            "fontWeight": "{echoes.fontWeight.medium}",
             "lineHeight": "{echoes.lineHeight.20}",
             "fontSize": "{echoes.fontSize.20}"
           }
@@ -513,7 +513,7 @@
           "$type": "typography",
           "$value": {
             "fontFamily": "{echoes.fontFamily.sans}",
-            "fontWeight": "600",
+            "fontWeight": "{echoes.fontWeight.semi-bold}",
             "fontSize": "{echoes.fontSize.60}",
             "lineHeight": "{echoes.lineHeight.60}"
           }
