@@ -222,6 +222,22 @@ const globalStyles = css`
     src: url('/fonts/Ubuntu/UbuntuMono-BoldItalic.woff2') format('woff2');
   }
 
+  @font-face {
+    font-family: 'Geist';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('/fonts/Geist/Geist-Variable.woff2') format('woff2');
+  }
+
+  @font-face {
+    font-family: 'Geist Mono';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('/fonts/Geist/GeistMono-Variable.woff2') format('woff2');
+  }
+
   body,
   .docs-story {
     background-color: ${cssVar('color-surface-default')};

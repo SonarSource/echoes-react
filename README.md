@@ -61,15 +61,19 @@ To use custom brand values, create your own CSS file instead of importing the de
 
 #### Fonts
 
-The Sonar 27 brand CSS (`@sonarsource/echoes-react/styles/sonar-27.css`) bundles the Geist 1.7.2
-variable sans and monospace fonts as local assets. The browser fetches each font from the app when
-needed, without contacting a third-party font service. Both fonts are distributed under the SIL Open
-Font License 1.1.
+Echoes brand stylesheets specify font families but do not load font files. Your application must
+load the fonts for the brand it uses:
+
+| Brand        | Sans-serif | Monospace   |
+| ------------ | ---------- | ----------- |
+| Sonar, Gitar | Inter      | Ubuntu Mono |
+| Sonar 27     | Geist      | Geist Mono  |
 
 Echoes enables automatic optical sizing across brands for fonts that support it.
 
-Other brand CSS may reference fonts that are not bundled. Client projects using those brands must
-provide the fonts themselves. If possible, use the CDN:
+##### Load fonts from Google Fonts
+
+Use the stylesheet for your brand. For Sonar and Gitar:
 
 ```html
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -79,13 +83,25 @@ provide the fonts themselves. If possible, use the CDN:
   href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&amp;family=Ubuntu+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" />
 ```
 
+For Sonar 27:
+
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&amp;family=Geist+Mono:wght@100..900&amp;display=swap" />
+```
+
 Using a stylesheet link in the HTML lets the browser discover the fonts earlier than a CSS `@import`. Combine the font families in one stylesheet request and remove any corresponding font `@import` rules from your application CSS. The preconnects prepare connections to the stylesheet and font-file origins; the font-file origin requires `crossorigin`.
 
 The example includes Inter weights 100–900 and Ubuntu Mono regular, bold, and their italic variants. Request only the families, weights, and styles your application needs, while preserving the character coverage required by its supported languages. Load fonts used only by a specific page or layout there instead of adding them to every entry point.
 
 Use `display=swap` for all Google Fonts families so text can render with a fallback while fonts download. Suitable fallback fonts are defined in Echoes font stacks, including monospace fallbacks for code. You can check rendering with slow or blocked font requests.
 
-If you cannot use Google Fonts, define the fonts with `@font-face` and serve the `.woff2` files yourself (e.g. as static assets):
+##### Self-host fonts
+
+Define the fonts with `@font-face` and serve the `.woff2` files yourself (e.g. as static assets). For Inter:
 
 ```css
 @font-face {
@@ -99,7 +115,27 @@ If you cannot use Google Fonts, define the fonts with `@font-face` and serve the
 
 Define a face for each weight and style you use, keeping `font-display: swap`. The path above is an example; use the location of your application's font assets.
 
-If the fonts are unavailable, text uses the fallback fonts from the font stack or the browser and OS defaults.
+For Sonar 27, Echoes ships Geist 1.7.2 under the SIL Open Font License 1.1. Serve the font files from your app and reference them in your stylesheet, as in the Inter example:
+
+```css
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/Geist/Geist-Variable.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/Geist/GeistMono-Variable.woff2') format('woff2');
+}
+```
+
+If the fonts are unavailable, text uses the fallback fonts in the brand’s font stack.
 
 #### Router adapter
 
