@@ -92,11 +92,6 @@ export default defineConfig({
           rename: { stripBase: 3 },
         },
         {
-          src: 'src/generated/fonts/**/*',
-          dest: 'fonts',
-          rename: { stripBase: 3 },
-        },
-        {
           src: 'NOTICE.txt',
           dest: '.',
         },
