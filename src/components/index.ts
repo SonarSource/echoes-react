@@ -28,6 +28,7 @@ export * from './divider';
 export * from './dropdown-menu';
 export * from './echoes-provider';
 export * from './empty-state';
+export * from './file-input';
 export * from './filters';
 export * from './form';
 export * from './icons';

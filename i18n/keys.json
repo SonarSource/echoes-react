@@ -23,6 +23,26 @@
     "defaultMessage": "Breadcrumb",
     "description": "ARIA-label for the breadcrumb navigation landmark"
   },
+  "file_input.choose": {
+    "defaultMessage": "Choose file",
+    "description": "Label of the button that opens the file picker of the FileInput"
+  },
+  "file_input.choose_multiple": {
+    "defaultMessage": "Choose files",
+    "description": "Label of the button that opens the file picker of the FileInput accepting several files"
+  },
+  "file_input.clear": {
+    "defaultMessage": "Clear",
+    "description": "Label of the button that clears the selection of the FileInput"
+  },
+  "file_input.files_selected": {
+    "defaultMessage": "{count, plural, one {# file selected} other {# files selected}}",
+    "description": "Text of the FileInput displaying how many files are selected"
+  },
+  "file_input.no_file": {
+    "defaultMessage": "No file selected",
+    "description": "Text of the FileInput when no file is selected"
+  },
   "filter.dropdown.apply": {
     "defaultMessage": "Apply filters",
     "description": "Label for the button that applies the pending filter selection"
