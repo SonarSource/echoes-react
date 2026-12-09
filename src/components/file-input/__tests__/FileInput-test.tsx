@@ -18,7 +18,7 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 import { screen } from '@testing-library/react';
-import { createRef } from 'react';
+import { createRef, useState } from 'react';
 import { render } from '~common/helpers/test-utils';
 import { FileInput } from '../FileInput';
 
@@ -143,6 +143,43 @@ it('should announce selection changes through a polite live region while focus s
   expect(status).toHaveTextContent('No file selected');
   expect(status).toHaveAttribute('aria-live', 'polite');
   expect(screen.getByRole('button', { name: 'Backup Choose files' })).toHaveFocus();
+});
+
+it('should reset the selection when a form reset also re-renders the parent with new callbacks', async () => {
+  const onFileSelected = jest.fn();
+
+  function ResettableForm() {
+    const [file, setFile] = useState<File>();
+
+    return (
+      <form onReset={() => setFile(undefined)}>
+        <FileInput
+          data-testid="native-input"
+          label="Backup"
+          onFileSelected={(file) => {
+            onFileSelected(file);
+            setFile(file);
+          }}
+        />
+        <button type="reset">Reset</button>
+        <output>{file?.name ?? 'no parent file'}</output>
+      </form>
+    );
+  }
+
+  const { user } = render(<ResettableForm />);
+
+  await user.upload(screen.getByTestId('native-input'), FILE_A);
+  Object.defineProperty(screen.getByTestId('native-input'), 'files', {
+    configurable: true,
+    value: [],
+  });
+  onFileSelected.mockClear();
+  await user.click(screen.getByRole('button', { name: 'Reset' }));
+
+  expect(await screen.findByText('No file selected')).toBeInTheDocument();
+  expect(onFileSelected).toHaveBeenLastCalledWith(undefined);
+  expect(screen.getByText('no parent file')).toBeInTheDocument();
 });
 
 it('should clear the selection with the keyboard', async () => {

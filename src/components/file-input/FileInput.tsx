@@ -24,6 +24,7 @@ import {
   Ref,
   useCallback,
   useEffect,
+  useEffectEvent,
   useId,
   useState,
 } from 'react';
@@ -220,6 +221,15 @@ export function FileInput(props: Readonly<FileInputProps>) {
 
   // `form.reset()` empties the native input without firing a `change` event, so the selection
   // would stay displayed. The input is only emptied after the `reset` event, hence the timeout.
+  // This is an effect event so a new callback identity from the parent doesn't re-run the effect,
+  // which would cancel the pending timeout.
+  const syncSelectionAfterFormReset = useEffectEvent(() => {
+    if (inputRef.current?.files?.length === 0) {
+      setSelectedFiles([]);
+      notifySelection([]);
+    }
+  });
+
   useEffect(() => {
     const form = inputRef.current?.form;
 
@@ -230,12 +240,7 @@ export function FileInput(props: Readonly<FileInputProps>) {
     let timeout: ReturnType<typeof setTimeout> | undefined;
 
     const handleFormReset = () => {
-      timeout = setTimeout(() => {
-        if (inputRef.current?.files?.length === 0) {
-          setSelectedFiles([]);
-          notifySelection([]);
-        }
-      }, 0);
+      timeout = setTimeout(syncSelectionAfterFormReset, 0);
     };
 
     form.addEventListener('reset', handleFormReset);
@@ -244,7 +249,7 @@ export function FileInput(props: Readonly<FileInputProps>) {
       form.removeEventListener('reset', handleFormReset);
       clearTimeout(timeout);
     };
-  }, [hasSelection, inputRef, notifySelection]);
+  }, [hasSelection, inputRef]);
 
   const buttonLabel = getButtonLabel({ hasSelection, intl, isMultiple, labelChoose, labelClear });
 
