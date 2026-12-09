@@ -538,7 +538,7 @@
       "border": {
         "bolder": {
           "$type": "color",
-          "$value": "{echoes.color.palette.dark.gray.6}"
+          "$value": "{echoes.color.palette.dark.gray.9}"
         },
         "bold": {
           "$type": "color",
