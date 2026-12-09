@@ -64,7 +64,7 @@ export function FilterTag(props: Readonly<FilterTagProps>) {
   return (
     <FilterTagWrapper {...restProps} className={className} ref={ref}>
       <FilterTagLabel as="span">{children}</FilterTagLabel>
-      <DismissButton
+      <FilterTagDismissButton
         ariaLabel={
           labelDismiss ??
           formatMessage(
@@ -77,7 +77,6 @@ export function FilterTag(props: Readonly<FilterTagProps>) {
             { filter: children },
           )
         }
-        hasVisibleStateStyles
         onClick={onDismiss}
         size="small"
       />
@@ -97,13 +96,25 @@ const FilterTagWrapper = styled.div`
   padding: ${cssVar('dimension-space-50')} ${cssVar('dimension-space-100')}
     ${cssVar('dimension-space-50')} ${cssVar('dimension-space-150')};
 
-  border: ${cssVar('border-width-default')} solid ${cssVar('color-border-bold')};
+  border: ${cssVar('border-width-default')} solid ${cssVar('color-border-weak')};
   border-radius: ${cssVar('border-radius-full')};
 
-  background-color: ${cssVar('color-surface-default')};
+  background-color: ${cssVar('color-background-neutral-subtle-default')};
 `;
 
 FilterTagWrapper.displayName = 'FilterTagWrapper';
+
+const FilterTagDismissButton = styled(DismissButton)`
+  &:hover {
+    background-color: ${cssVar('color-background-neutral-subtle-hover')};
+  }
+
+  &:active {
+    background-color: ${cssVar('color-background-neutral-subtle-active')};
+  }
+`;
+
+FilterTagDismissButton.displayName = 'FilterTagDismissButton';
 
 const FilterTagLabel = styled(Label)`
   flex: 1 0 0;
