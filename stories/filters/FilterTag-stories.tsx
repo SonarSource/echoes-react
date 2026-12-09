@@ -19,7 +19,8 @@
  */
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { FilterTag } from '../../src';
+import { cssVar } from '~utils/design-tokens';
+import { FilterTag, IconSeverityHigh } from '../../src';
 import { basicWrapperDecorator } from '../helpers/BasicWrapper';
 
 const meta: Meta<typeof FilterTag> = {
@@ -40,6 +41,30 @@ type Story = StoryObj<typeof FilterTag>;
 export const Default: Story = {
   args: {
     children: 'Duplications: < 3%',
+    onDismiss: () => {},
+  },
+};
+
+export const ReactNodeChildren: Story = {
+  args: {
+    children: (
+      <>
+        Severity
+        <hr
+          aria-orientation="vertical"
+          style={{
+            border: 0,
+            borderInlineStart: `${cssVar('border-width-default')} solid ${cssVar('color-border-bold')}`,
+            display: 'inline-block',
+            height: cssVar('line-height-10'),
+            margin: `0 ${cssVar('dimension-space-50')}`,
+            verticalAlign: 'middle',
+          }}
+        />
+        <IconSeverityHigh /> High
+      </>
+    ),
+    labelDismiss: 'Remove high severity filter',
     onDismiss: () => {},
   },
 };
