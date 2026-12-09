@@ -478,7 +478,7 @@
         },
         "disabled": {
           "$type": "color",
-          "$value": "{echoes.color.palette.light.gray.9}"
+          "$value": "{echoes.color.palette.light.gray.8}"
         },
         "placeholder": {
           "$type": "color",
@@ -542,7 +542,7 @@
         },
         "disabled": {
           "$type": "color",
-          "$value": "{echoes.color.palette.light.gray.9}"
+          "$value": "{echoes.color.palette.light.gray.8}"
         },
         "placeholder": {
           "$type": "color",
@@ -588,7 +588,7 @@
       "border": {
         "bolder": {
           "$type": "color",
-          "$value": "{echoes.color.palette.light.gray.6}"
+          "$value": "{echoes.color.palette.light.gray.9}"
         },
         "bold": {
           "$type": "color",

@@ -142,7 +142,7 @@ RatingBadgeStyled.displayName = 'RatingBadgeStyled';
 const RATING_BADGE_STYLES = {
   [RatingBadgeRating.Null]: {
     '--rating-badge-background': cssVar('color-surface-disabled'),
-    '--rating-badge-color': cssVar('color-text-disabled'),
+    '--rating-badge-color': cssVar('color-text-subtle'),
   },
   [RatingBadgeRating.A]: {
     '--rating-badge-background': cssVar('ratings-colors-background-rating-a-default'),
