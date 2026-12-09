@@ -410,6 +410,8 @@ html[data-echoes-theme='dark'], [data-echoes-theme='dark'] {
   --echoes-box-shadow-medium: inset 0 2px 15px -2px #08090c0f, 0 4px 15px -2px #08090c80;
   --echoes-box-shadow-large: 0 4px 6px -2px #08090c0d, 0 12px 20px -4px #08090c80;
   --echoes-box-shadow-x-large: 0 8px 8px -4px #08090c0a, 0 20px 30px -4px #08090c80;
+  --echoes-link-colors-default-hover: oklch(0.96 0.008 255.629);
+  --echoes-popover-box-shadow-default: inset 0 2px 15px -2px #08090c0f, 0 4px 15px -2px #08090c80;
   --echoes-button-box-shadow-resting: 0 1px 4px 0 #08090c66;
   --echoes-checkbox-border-radius-default: 4px;
   --echoes-checkbox-indicator-display: flex;
@@ -740,6 +742,8 @@ html[data-echoes-theme='dark'], [data-echoes-theme='dark'] {
   --echoes-box-shadow-medium: 0 2px 15px -2px #1d212f0f, 0 4px 8px -2px #1d212f1a;
   --echoes-box-shadow-large: 0 4px 6px -2px #1d212f0d, 0 12px 16px -4px #1d212f1a;
   --echoes-box-shadow-x-large: 0 8px 8px -4px #1d212f0a, 15px 20px 24px -4px #1d212f1a;
+  --echoes-link-colors-default-hover: #1a1a1a;
+  --echoes-popover-box-shadow-default: 0 2px 15px -2px #1d212f0f, 0 4px 8px -2px #1d212f1a;
   --echoes-button-box-shadow-resting: 0 1px 02px 0 #0000000d;
   --echoes-checkbox-border-radius-default: 4px;
   --echoes-checkbox-indicator-display: flex;

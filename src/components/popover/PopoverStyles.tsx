@@ -50,6 +50,7 @@ export const stylePopoverContentBase = styled.div`
 `.withComponent;
 
 export const PopoverContent = styled(stylePopoverContentBase(RadixPopover.Content))`
+  box-shadow: ${cssVar('popover-box-shadow-default', cssVar('box-shadow-large'))};
   max-width: ${cssVar('dimension-width-5000')};
   overflow-y: auto;
 `;

@@ -27,10 +27,9 @@ import {
 
 export interface SidebarNavigationItemProps extends SidebarNavigationItemBaseProps {
   /**
-   * The icon component to display at the start of the SidebarNavigationItem.
-   * Must be an Echoes Icon component.
+   * Optional Echoes Icon component to display at the start of the item.
    */
-  Icon: SidebarNavigationIconComponent;
+  Icon?: SidebarNavigationIconComponent;
 }
 
 export function SidebarNavigationItem(props: Readonly<SidebarNavigationItemProps>) {

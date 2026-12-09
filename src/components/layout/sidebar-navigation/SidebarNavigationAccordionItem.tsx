@@ -59,10 +59,9 @@ interface SidebarNavigationAccordionItemCommonProps {
    */
   disableTooltip?: boolean;
   /**
-   * The icon component to display at the start of the SidebarNavigationAccordionItem.
-   * Must be an Echoes Icon component.
+   * Optional Echoes Icon component to display at the start of the accordion item.
    */
-  Icon: SidebarNavigationIconComponent;
+  Icon?: SidebarNavigationIconComponent;
   /**
    * The label for the SidebarNavigationAccordionItem.
    */
@@ -184,7 +183,7 @@ export function SidebarNavigationAccordionItem(
           onClick={handleToggle}
           ref={ref}
           type="button">
-          <Icon css={sidebarNavigationItemIconStyles} isFilled={false} />
+          {Icon && <Icon css={sidebarNavigationItemIconStyles} isFilled={false} />}
 
           <SidebarNavigationItemLabel>{label}</SidebarNavigationItemLabel>
 

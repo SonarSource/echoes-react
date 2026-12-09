@@ -214,6 +214,8 @@
   "echoes-box-shadow-medium": "0 2px 15px -2px #1d212f0f, 0 4px 8px -2px #1d212f1a",
   "echoes-box-shadow-large": "0 4px 6px -2px #1d212f0d, 0 12px 16px -4px #1d212f1a",
   "echoes-box-shadow-x-large": "0 8px 8px -4px #1d212f0a, 15px 20px 24px -4px #1d212f1a",
+  "echoes-link-colors-default-hover": "#4b56bb",
+  "echoes-popover-box-shadow-default": "0 4px 6px -2px #1d212f0d, 0 12px 16px -4px #1d212f1a",
   "echoes-button-box-shadow-resting": "none",
   "echoes-checkbox-border-radius-default": "2px",
   "echoes-checkbox-indicator-display": "block",

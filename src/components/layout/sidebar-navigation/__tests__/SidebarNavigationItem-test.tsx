@@ -39,6 +39,13 @@ it('should handle onClick events', async () => {
   expect(handleClick).toHaveBeenCalledTimes(1);
 });
 
+it('should navigate without a leading icon', async () => {
+  const { user } = setupSidebarNavigationItem({ Icon: undefined });
+
+  await user.click(screen.getByRole('link', { name: 'Test Item' }));
+  expect(screen.getByText('/second')).toBeInTheDocument();
+});
+
 it('should use ariaLabel as the accessible name', () => {
   setupSidebarNavigationItem({ ariaLabel: 'Sidebar item label' });
 

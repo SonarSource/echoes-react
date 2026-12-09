@@ -1,5 +1,23 @@
 {
   "echoes": {
+    "link": {
+      "colors": {
+        "default": {
+          "hover": {
+            "$type": "color",
+            "$value": "{echoes.color.text.strong}"
+          }
+        }
+      }
+    },
+    "popover": {
+      "boxShadow": {
+        "default": {
+          "$type": "boxShadow",
+          "$value": "{echoes.boxShadow.medium}"
+        }
+      }
+    },
     "button": {
       "boxShadow": {
         "resting": {
