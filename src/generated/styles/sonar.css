@@ -423,7 +423,6 @@ html[data-echoes-theme='dark'], [data-echoes-theme='dark'] {
   --echoes-filter-tag-colors-dismiss-focus: #12141d;
   --echoes-filter-tag-colors-dismiss-focus-hover: #12141d;
   --echoes-filter-tag-colors-dismiss-focus-active: #12141d;
-  --echoes-filter-tag-dismiss-outline-style: none;
   --echoes-bottom-scroll-colors-shadow-gradient: #ffffff33;
   --echoes-form-control-colors-background-default: #2a2f40;
   --echoes-form-control-colors-background-hover: #1d212f;
@@ -755,7 +754,6 @@ html[data-echoes-theme='dark'], [data-echoes-theme='dark'] {
   --echoes-filter-tag-colors-dismiss-focus: #e1e6f3;
   --echoes-filter-tag-colors-dismiss-focus-hover: #e1e6f3;
   --echoes-filter-tag-colors-dismiss-focus-active: #e1e6f3;
-  --echoes-filter-tag-dismiss-outline-style: none;
   --echoes-bottom-scroll-colors-shadow-gradient: #00000033;
   --echoes-form-control-colors-background-default: #ffffff;
   --echoes-form-control-colors-background-hover: #f6f7fb;

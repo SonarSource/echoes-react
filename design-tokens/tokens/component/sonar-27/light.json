@@ -81,12 +81,6 @@
               "$value": "{echoes.color.background.neutral.subtle.active}"
             }
           }
-        },
-        "dismiss": {
-          "outlineStyle": {
-            "$type": "other",
-            "$value": "solid"
-          }
         }
       }
     },

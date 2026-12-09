@@ -127,10 +127,6 @@ const FilterTagDismissButton = styled(DismissButton)`
       background-color: ${cssVar('filter-tag-colors-dismiss-focus-active', cssVar('color-surface-active'))};
     }
   }
-
-  &:focus-visible {
-    outline-style: ${cssVar('filter-tag-dismiss-outline-style', 'none')};
-  }
 `;
 
 FilterTagDismissButton.displayName = 'FilterTagDismissButton';

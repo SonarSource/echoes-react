@@ -423,7 +423,6 @@ html[data-echoes-theme='dark'], [data-echoes-theme='dark'] {
   --echoes-filter-tag-colors-dismiss-focus: #00000000;
   --echoes-filter-tag-colors-dismiss-focus-hover: oklch(0.27 0.024 255.629);
   --echoes-filter-tag-colors-dismiss-focus-active: oklch(0.293 0.026 255.629);
-  --echoes-filter-tag-dismiss-outline-style: solid;
   --echoes-bottom-scroll-colors-shadow-gradient: #ffffff33;
   --echoes-form-control-colors-background-default: oklch(0.205 0.018 255.629);
   --echoes-form-control-colors-background-hover: oklch(0.247 0.022 255.629);
@@ -755,7 +754,6 @@ html[data-echoes-theme='dark'], [data-echoes-theme='dark'] {
   --echoes-filter-tag-colors-dismiss-focus: #00000000;
   --echoes-filter-tag-colors-dismiss-focus-hover: #efefef;
   --echoes-filter-tag-colors-dismiss-focus-active: #e8e8e8;
-  --echoes-filter-tag-dismiss-outline-style: solid;
   --echoes-bottom-scroll-colors-shadow-gradient: #00000033;
   --echoes-form-control-colors-background-default: #fcfcfc;
   --echoes-form-control-colors-background-hover: #f4f4f4;

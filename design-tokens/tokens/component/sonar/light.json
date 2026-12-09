@@ -81,12 +81,6 @@
               "$value": "{echoes.color.surface.active}"
             }
           }
-        },
-        "dismiss": {
-          "outlineStyle": {
-            "$type": "other",
-            "$value": "none"
-          }
         }
       }
     },

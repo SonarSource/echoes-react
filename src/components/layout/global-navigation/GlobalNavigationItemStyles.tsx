@@ -37,6 +37,7 @@ StyledNavMenuItem.displayName = 'StyledNavMenuItem';
 
 export const globalNavigationItemStyle = css`
   --hover: ${cssVar('color-text-default')};
+  --link-pointer-hover: var(--hover);
 
   display: block;
 

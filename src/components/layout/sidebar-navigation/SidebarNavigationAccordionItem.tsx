@@ -21,6 +21,7 @@
 import styled from '@emotion/styled';
 
 import { ReactNode, Ref, useEffect, useId, useRef } from 'react';
+import { isDefined } from '~common/helpers/types';
 import { TextNode } from '~types/utils';
 import { cssVar } from '~utils/design-tokens';
 import { IconChevronDown, IconChevronRight } from '../../icons';
@@ -183,7 +184,7 @@ export function SidebarNavigationAccordionItem(
           onClick={handleToggle}
           ref={ref}
           type="button">
-          {Icon && <Icon css={sidebarNavigationItemIconStyles} isFilled={false} />}
+          {isDefined(Icon) && <Icon css={sidebarNavigationItemIconStyles} isFilled={false} />}
 
           <SidebarNavigationItemLabel>{label}</SidebarNavigationItemLabel>
 
