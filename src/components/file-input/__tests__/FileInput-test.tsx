@@ -162,7 +162,7 @@ it('should reset the selection when a form reset also re-renders the parent with
           }}
         />
         <button type="reset">Reset</button>
-        <output>{file?.name ?? 'no parent file'}</output>
+        <p>parent file: {typeof file}</p>
       </form>
     );
   }
@@ -170,6 +170,8 @@ it('should reset the selection when a form reset also re-renders the parent with
   const { user } = render(<ResettableForm />);
 
   await user.upload(screen.getByTestId('native-input'), FILE_A);
+  expect(screen.getByText('parent file: object')).toBeInTheDocument();
+
   Object.defineProperty(screen.getByTestId('native-input'), 'files', {
     configurable: true,
     value: [],
@@ -179,7 +181,7 @@ it('should reset the selection when a form reset also re-renders the parent with
 
   expect(await screen.findByText('No file selected')).toBeInTheDocument();
   expect(onFileSelected).toHaveBeenLastCalledWith(undefined);
-  expect(screen.getByText('no parent file')).toBeInTheDocument();
+  expect(screen.getByText('parent file: undefined')).toBeInTheDocument();
 });
 
 it('should clear the selection with the keyboard', async () => {
