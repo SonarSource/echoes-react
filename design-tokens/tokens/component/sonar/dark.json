@@ -1,5 +1,77 @@
 {
   "echoes": {
+    "button": {
+      "boxShadow": {
+        "resting": {
+          "$type": "boxShadow",
+          "$value": "none"
+        }
+      }
+    },
+    "checkbox": {
+      "borderRadius": {
+        "default": {
+          "$type": "borderRadius",
+          "$value": "{echoes.borderRadius.100}"
+        }
+      },
+      "indicator": {
+        "display": {
+          "$type": "other",
+          "$value": "block"
+        }
+      }
+    },
+    "filter": {
+      "tag": {
+        "colors": {
+          "border": {
+            "default": {
+              "$type": "color",
+              "$value": "{echoes.color.border.bold}"
+            }
+          },
+          "background": {
+            "default": {
+              "$type": "color",
+              "$value": "{echoes.color.surface.default}"
+            }
+          },
+          "dismiss": {
+            "default": {
+              "$type": "color",
+              "$value": "{echoes.color.surface.default}"
+            },
+            "hover": {
+              "$type": "color",
+              "$value": "{echoes.color.surface.hover}"
+            },
+            "active": {
+              "$type": "color",
+              "$value": "{echoes.color.surface.hover}"
+            },
+            "focus": {
+              "$type": "color",
+              "$value": "{echoes.color.surface.active}"
+            },
+            "focusHover": {
+              "$type": "color",
+              "$value": "{echoes.color.surface.active}"
+            },
+            "focusActive": {
+              "$type": "color",
+              "$value": "{echoes.color.surface.active}"
+            }
+          }
+        },
+        "dismiss": {
+          "outlineStyle": {
+            "$type": "other",
+            "$value": "none"
+          }
+        }
+      }
+    },
     "bottom-scroll": {
       "colors": {
         "shadow": {

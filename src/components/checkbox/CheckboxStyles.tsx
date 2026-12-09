@@ -60,6 +60,9 @@ export const CheckboxLabel = styled(FormFieldLabel)`
 CheckboxLabel.displayName = 'CheckboxLabel';
 
 export const CheckboxIndicator = styled(RadixCheckbox.Indicator)`
+  display: ${cssVar('checkbox-indicator-display', 'block')};
+  align-items: center;
+  justify-content: center;
   height: ${cssVar('dimension-height-400')};
   width: ${cssVar('dimension-width-200')};
 `;
@@ -72,7 +75,7 @@ export const styleCheckboxRootBase = styled.div`
 
   height: ${cssVar('dimension-height-400')};
   width: ${cssVar('dimension-width-200')};
-  border-radius: ${cssVar('border-radius-100')};
+  border-radius: ${cssVar('checkbox-border-radius-default', cssVar('border-radius-100'))};
   margin: ${cssVar('dimension-space-25')} 0;
   box-sizing: border-box;
   display: inline-flex;

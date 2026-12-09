@@ -1,5 +1,77 @@
 {
   "echoes": {
+    "button": {
+      "boxShadow": {
+        "resting": {
+          "$type": "boxShadow",
+          "$value": "{echoes.boxShadow.xsmall}"
+        }
+      }
+    },
+    "checkbox": {
+      "borderRadius": {
+        "default": {
+          "$type": "borderRadius",
+          "$value": "{echoes.borderRadius.200}"
+        }
+      },
+      "indicator": {
+        "display": {
+          "$type": "other",
+          "$value": "flex"
+        }
+      }
+    },
+    "filter": {
+      "tag": {
+        "colors": {
+          "border": {
+            "default": {
+              "$type": "color",
+              "$value": "{echoes.color.border.weak}"
+            }
+          },
+          "background": {
+            "default": {
+              "$type": "color",
+              "$value": "{echoes.color.background.neutral.subtle.default}"
+            }
+          },
+          "dismiss": {
+            "default": {
+              "$type": "color",
+              "$value": "{echoes.color.background.utility.transparent}"
+            },
+            "hover": {
+              "$type": "color",
+              "$value": "{echoes.color.background.neutral.subtle.hover}"
+            },
+            "active": {
+              "$type": "color",
+              "$value": "{echoes.color.background.neutral.subtle.active}"
+            },
+            "focus": {
+              "$type": "color",
+              "$value": "{echoes.color.background.utility.transparent}"
+            },
+            "focusHover": {
+              "$type": "color",
+              "$value": "{echoes.color.background.neutral.subtle.hover}"
+            },
+            "focusActive": {
+              "$type": "color",
+              "$value": "{echoes.color.background.neutral.subtle.active}"
+            }
+          }
+        },
+        "dismiss": {
+          "outlineStyle": {
+            "$type": "other",
+            "$value": "solid"
+          }
+        }
+      }
+    },
     "bottom-scroll": {
       "colors": {
         "shadow": {
