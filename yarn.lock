@@ -3560,10 +3560,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@material-symbols/font-400@npm:0.49.0":
-  version: 0.49.0
-  resolution: "@material-symbols/font-400@npm:0.49.0"
-  checksum: 10/2f57a60545f07353931b8c1ad8c4e84d76dd24eea40be292cb7dbe4500cd6c64bb987dcd6cf3e1d1908cd6588d567b00e865da06d36c565b96b98464e79968b0
+"@material-symbols/font-400@npm:0.50.0":
+  version: 0.50.0
+  resolution: "@material-symbols/font-400@npm:0.50.0"
+  checksum: 10/9c6682945fdcb30fdfece1d1acc8a07b46f2258d38b154fb5fc0e3ea57b8b9a5271bd4e90132e595730e6f63a3d366530a72f0ca03371802fb3a3700f0613dc5
   languageName: node
   linkType: hard
 
@@ -5557,7 +5557,7 @@ __metadata:
     "@formatjs/cli": "npm:6.23.1"
     "@mantine/core": "npm:9.7.3"
     "@mantine/hooks": "npm:9.7.3"
-    "@material-symbols/font-400": "npm:0.49.0"
+    "@material-symbols/font-400": "npm:0.50.0"
     "@radix-ui/react-alert-dialog": "npm:1.2.1"
     "@radix-ui/react-checkbox": "npm:1.4.1"
     "@radix-ui/react-dialog": "npm:1.3.1"
@@ -5617,7 +5617,7 @@ __metadata:
     sonner: "npm:2.0.8"
     storybook: "npm:10.6.2"
     style-dictionary: "npm:5.5.0"
-    subset-font: "npm:2.9.0"
+    subset-font: "npm:2.10.0"
     typescript: "npm:5.9.3"
     vite: "npm:8.4.1"
     vite-plugin-dts: "npm:5.1.2"
@@ -13824,14 +13824,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"subset-font@npm:2.9.0":
-  version: 2.9.0
-  resolution: "subset-font@npm:2.9.0"
+"subset-font@npm:2.10.0":
+  version: 2.10.0
+  resolution: "subset-font@npm:2.10.0"
   dependencies:
     fontverter: "npm:^2.0.0"
     harfbuzzjs: "npm:^1.6.1"
     p-limit: "npm:^3.1.0"
-  checksum: 10/0b152b1764226425592fcb8972f74d747331562d75d530d7b5257ed1d1fcba5a91bea7fadda25f01390a380b5ad01bbae505be111c4da0a683cf30465488b68a
+  checksum: 10/54880da3fdd05e4f5ae1859f20a73c5a905f4563ae5aa35009dfe7b3d0516de8bde9eeb0cfb096f0b0f0b48f2e419193a4cd06f87f9375080e55f27deea8398c
   languageName: node
   linkType: hard
 
