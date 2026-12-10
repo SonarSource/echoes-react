@@ -32,6 +32,7 @@ const LinkBaseStyledHighlight = {
   [LinkHighlight.Default]: `
     --color: ${cssVar('color-text-default')};
     --hover: ${cssVar('color-text-link-hover')};
+    --link-pointer-hover: ${cssVar('link-colors-default-hover', cssVar('color-text-link-hover'))};
   `,
   [LinkHighlight.Subtle]: `
     --color: ${cssVar('color-text-subtle')};
@@ -70,6 +71,11 @@ export const LinkBaseStyled = styled(LinkBase)`
     color: var(--hover);
     text-decoration-color: var(--hover);
     outline: none;
+  }
+
+  &:hover:not(:active) {
+    color: var(--link-pointer-hover, var(--hover));
+    text-decoration-color: var(--link-pointer-hover, var(--hover));
   }
 
   &:focus-visible {

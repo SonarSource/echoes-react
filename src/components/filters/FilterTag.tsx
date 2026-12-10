@@ -90,12 +90,7 @@ export function FilterTag(props: Readonly<FilterTagProps>) {
   return (
     <FilterTagWrapper {...restProps} className={className} ref={ref}>
       <FilterTagLabel as="div">{children}</FilterTagLabel>
-      <DismissButton
-        ariaLabel={dismissLabel}
-        hasVisibleStateStyles
-        onClick={onDismiss}
-        size="small"
-      />
+      <FilterTagDismissButton ariaLabel={dismissLabel} onClick={onDismiss} size="small" />
     </FilterTagWrapper>
   );
 }
@@ -112,13 +107,40 @@ const FilterTagWrapper = styled.div`
   padding: ${cssVar('dimension-space-50')} ${cssVar('dimension-space-100')}
     ${cssVar('dimension-space-50')} ${cssVar('dimension-space-150')};
 
-  border: ${cssVar('border-width-default')} solid ${cssVar('color-border-bold')};
+  border: ${cssVar('border-width-default')} solid
+    ${cssVar('filter-tag-colors-border-default', cssVar('color-border-bold'))};
   border-radius: ${cssVar('border-radius-full')};
 
-  background-color: ${cssVar('color-surface-default')};
+  background-color: ${cssVar('filter-tag-colors-background-default', cssVar('color-surface-default'))};
 `;
 
 FilterTagWrapper.displayName = 'FilterTagWrapper';
+
+const FilterTagDismissButton = styled(DismissButton)`
+  background-color: ${cssVar('filter-tag-colors-dismiss-default', cssVar('color-surface-default'))};
+
+  &:hover {
+    background-color: ${cssVar('filter-tag-colors-dismiss-hover', cssVar('color-surface-hover'))};
+  }
+
+  &:active {
+    background-color: ${cssVar('filter-tag-colors-dismiss-active', cssVar('color-surface-hover'))};
+  }
+
+  &:focus {
+    background-color: ${cssVar('filter-tag-colors-dismiss-focus', cssVar('color-surface-active'))};
+
+    &:hover {
+      background-color: ${cssVar('filter-tag-colors-dismiss-focus-hover', cssVar('color-surface-active'))};
+    }
+
+    &:active {
+      background-color: ${cssVar('filter-tag-colors-dismiss-focus-active', cssVar('color-surface-active'))};
+    }
+  }
+`;
+
+FilterTagDismissButton.displayName = 'FilterTagDismissButton';
 
 const FilterTagLabel = styled(Label)`
   flex: 1 0 0;

@@ -21,6 +21,7 @@
 import styled from '@emotion/styled';
 
 import { ReactNode, Ref, useEffect, useId, useRef } from 'react';
+import { isDefined } from '~common/helpers/types';
 import { TextNode } from '~types/utils';
 import { cssVar } from '~utils/design-tokens';
 import { IconChevronDown, IconChevronRight } from '../../icons';
@@ -59,10 +60,9 @@ interface SidebarNavigationAccordionItemCommonProps {
    */
   disableTooltip?: boolean;
   /**
-   * The icon component to display at the start of the SidebarNavigationAccordionItem.
-   * Must be an Echoes Icon component.
+   * Optional Echoes Icon component to display at the start of the accordion item.
    */
-  Icon: SidebarNavigationIconComponent;
+  Icon?: SidebarNavigationIconComponent;
   /**
    * The label for the SidebarNavigationAccordionItem.
    */
@@ -184,7 +184,7 @@ export function SidebarNavigationAccordionItem(
           onClick={handleToggle}
           ref={ref}
           type="button">
-          <Icon css={sidebarNavigationItemIconStyles} isFilled={false} />
+          {isDefined(Icon) && <Icon css={sidebarNavigationItemIconStyles} isFilled={false} />}
 
           <SidebarNavigationItemLabel>{label}</SidebarNavigationItemLabel>
 
