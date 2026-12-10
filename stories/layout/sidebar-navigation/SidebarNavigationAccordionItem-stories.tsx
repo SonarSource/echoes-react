@@ -131,6 +131,14 @@ export const base: Story = {
   },
 };
 
+export const withoutIcon: Story = {
+  args: {
+    children: baseAccordionChildren,
+    isDefaultOpen: true,
+    label: 'Accordion without an icon',
+  },
+};
+
 export const suffixed: Story = {
   args: {
     Icon: IconBranch,

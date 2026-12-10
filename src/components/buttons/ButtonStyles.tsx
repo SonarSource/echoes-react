@@ -45,6 +45,7 @@ export const ButtonStyled = styled.button`
 
   border: var(--button-border);
   border-radius: ${cssVar('border-radius-400')};
+  box-shadow: var(--button-shadow, none);
   outline: none;
 
   cursor: pointer;
@@ -77,6 +78,7 @@ export const ButtonStyled = styled.button`
     --spinner-track-color-override: ${cssVar('color-border-weak')};
 
     border: none;
+    box-shadow: none;
 
     cursor: not-allowed;
     pointer-events: none;
@@ -120,6 +122,7 @@ export const SpinnerButton = styled(SpinnerOverrideColor)`
 
 export const BUTTON_VARIETY_STYLES: Record<ButtonVariety, Record<string, string>> = {
   [ButtonVariety.Default]: {
+    '--button-shadow': cssVar('button-box-shadow-resting'),
     '--button-color': cssVar('color-text-default'),
     '--button-border': `${cssVar('color-border-bold')} solid ${cssVar('border-width-default')}`,
     '--button-background': cssVar('color-surface-default'),
@@ -142,6 +145,7 @@ export const BUTTON_VARIETY_STYLES: Record<ButtonVariety, Record<string, string>
     '--spinner-track-color-override': cssVar('color-border-bold'),
   },
   [ButtonVariety.Primary]: {
+    '--button-shadow': cssVar('button-box-shadow-resting'),
     '--button-color': cssVar('color-text-on-color'),
     '--button-border': 'none',
     '--button-background': cssVar('color-background-accent-default'),
@@ -184,6 +188,7 @@ export const BUTTON_VARIETY_STYLES: Record<ButtonVariety, Record<string, string>
     '--spinner-color-override': cssVar('color-icon-danger'),
   },
   [ButtonVariety.DangerOutline]: {
+    '--button-shadow': cssVar('button-box-shadow-resting'),
     '--button-color': cssVar('color-text-danger'),
     '--button-border': `${cssVar('color-border-bold')} solid ${cssVar('border-width-default')}`,
     '--button-background': cssVar('color-surface-default'),

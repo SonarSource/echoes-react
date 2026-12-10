@@ -71,6 +71,16 @@ it('should expand hidden elements when clicked', async () => {
   expect(onOpenChange).toHaveBeenNthCalledWith(2, false);
 });
 
+it('should expand from the keyboard without a leading icon', async () => {
+  const { user } = setupSidebarNavigationAccordionItem({ Icon: undefined });
+  const button = screen.getByRole('button', { name: 'Accordion Item' });
+
+  await user.tab();
+  expect(button).toHaveFocus();
+  await user.keyboard('{Enter}');
+  expect(button).toHaveAttribute('aria-expanded', 'true');
+});
+
 it('should render uncontrolled and closed by default', () => {
   setupSidebarNavigationAccordionItem();
 

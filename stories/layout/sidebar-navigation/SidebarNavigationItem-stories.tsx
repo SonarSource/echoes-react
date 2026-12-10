@@ -48,6 +48,13 @@ export const base: Story = {
   },
 };
 
+export const withoutIcon: Story = {
+  args: {
+    children: 'Navigation item without an icon',
+    to: '/projects',
+  },
+};
+
 export const suffixed: Story = {
   args: {
     Icon: IconBranch,
