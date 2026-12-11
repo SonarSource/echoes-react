@@ -9,7 +9,7 @@ on:
 
 jobs:
   release:
-    uses: SonarSource/gh-action_release/.github/workflows/main.yaml@1bcca53e8f2da38e1e131d6d23224a3f613160cb # 7.10.4
+    uses: SonarSource/gh-action_release/.github/workflows/main.yaml@d388decd4eeaac016227e6e0bb8d1fc1cd8c71d2 # 7.12.0
     with:
       publishToNpmJS: true
       skipJavascriptReleasabilityChecks: false
