@@ -192,6 +192,7 @@ export const SelectBase = forwardRef<HTMLInputElement, PropsWithLabels<SelectBas
             // Mantine 8 hides the dropdown when its target is considered detached, which also
             // happens in environments without layout (e.g. jsdom). We keep the Mantine 7 behavior.
             hideDetached: false,
+            middlewares: { size: true },
             portalProps: {
               target: portalContext.portalReference,
             },

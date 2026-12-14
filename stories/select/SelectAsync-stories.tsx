@@ -19,6 +19,8 @@
  */
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ComponentProps, useCallback, useState } from 'react';
+import { fn } from 'storybook/test';
+import { FormFieldWidth } from '../../src';
 import { IconPeople } from '../../src/components/icons';
 import { SelectAsync, SelectOption } from '../../src/components/select';
 import {
@@ -26,6 +28,7 @@ import {
   iconsElementsArgType,
   toDisabledControlArgType,
 } from '../helpers/arg-types';
+import { selectViewportDecorator, selectViewportOptions } from './SelectViewport';
 
 const meta: Meta<typeof SelectAsync> = {
   component: SelectAsync,
@@ -58,6 +61,27 @@ export const WithCustomItemComponent: Story = {
     </div>
   ),
 };
+
+export const ScrollableDropdown: Story = {
+  args: {
+    ariaLabel: 'Scrollable select',
+    data: selectViewportOptions,
+    isNotClearable: true,
+    onOpen: fn(),
+    onSearch: fn(),
+    width: FormFieldWidth.Medium,
+  },
+  decorators: [selectViewportDecorator],
+  render: (args) => <SelectAsyncViewport {...args} />,
+};
+
+function SelectAsyncViewport(args: Readonly<ComponentProps<typeof SelectAsync>>) {
+  const [value, setValue] = useState(args.value);
+
+  return <SelectAsync {...args} onChange={setValue} value={value} />;
+}
+
+SelectAsyncViewport.displayName = 'SelectAsyncViewport';
 
 const SEARCH_DELAY = 1000;
 

@@ -20,6 +20,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ComponentProps, useState } from 'react';
+import { fn } from 'storybook/test';
 import { FormFieldWidth, IconBell, IconBug, IconMegaphone, Select } from '../../src';
 import {
   formFieldsArgTypes,
@@ -27,6 +28,7 @@ import {
   toDisabledControlArgType,
 } from '../helpers/arg-types';
 import { basicWrapperDecorator } from '../helpers/BasicWrapper';
+import { selectViewportDecorator, selectViewportOptions } from './SelectViewport';
 
 const meta: Meta<typeof Select> = {
   component: Select,
@@ -120,6 +122,29 @@ export const HelpTextNoLabel: Story = {
     optionComponent: Custom,
   },
   render: (args) => <SelectContainer {...args} />,
+};
+
+export const ScrollableDropdown: Story = {
+  args: {
+    ariaLabel: 'Scrollable select',
+    data: selectViewportOptions,
+    isNotClearable: true,
+    onOpen: fn(),
+    width: FormFieldWidth.Medium,
+  },
+  decorators: [selectViewportDecorator],
+  render: (args) => <SelectContainer {...args} />,
+};
+
+export const GroupedScrollableDropdown: Story = {
+  ...ScrollableDropdown,
+  args: {
+    ...ScrollableDropdown.args,
+    data: [
+      { group: 'Group 1', items: selectViewportOptions.slice(0, 7) },
+      { group: 'Group 2', items: selectViewportOptions.slice(7, 14) },
+    ],
+  },
 };
 
 function Custom(props: any) {
