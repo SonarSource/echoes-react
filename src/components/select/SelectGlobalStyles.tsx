@@ -35,6 +35,9 @@ const selectGlobalStyles = css`
   // Dropdown element - wrapper around the select items
   .echoes-select-dropdown,
   .echoes-select-dropdown-auto-width {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     position: absolute;
 
     overflow: hidden;
@@ -47,6 +50,7 @@ const selectGlobalStyles = css`
 
     & .echoes-select-options-wrapper {
       max-height: 250px;
+      min-height: 0;
       overflow-y: auto;
 
       padding: ${cssVar('dimension-space-100')} ${cssVar('dimension-space-0')};
