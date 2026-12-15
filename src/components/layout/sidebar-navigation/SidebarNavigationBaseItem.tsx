@@ -97,7 +97,10 @@ const SidebarNavigationBaseItemLink = styled(NavLinkBase)`
   // Outside of accordions, it falls back to flex
   display: var(--sidebar-navigation-accordion-children-display, flex);
 
-  &:active,
+  &:active {
+    background-color: ${cssVar('sidebar-navigation-item-colors-background-active')};
+  }
+
   &.active {
     // Active items stay visible even when the parent accordion is closed
     display: flex;
@@ -110,6 +113,10 @@ const SidebarNavigationBaseItemLink = styled(NavLinkBase)`
     &:hover {
       background-color: ${cssVar('sidebar-navigation-item-colors-background-hover')};
     }
+
+    &:active {
+      background-color: ${cssVar('sidebar-navigation-item-colors-background-active')};
+    }
   }
 `;
 
@@ -118,8 +125,7 @@ SidebarNavigationBaseItemLink.displayName = 'SidebarNavigationBaseItemLink';
 const sidebarNavigationBaseItemIconStyles = css`
   ${sidebarNavigationItemIconStyles}
 
-  ${SidebarNavigationBaseItemLink}.active > &,
-  ${SidebarNavigationBaseItemLink}:active > & {
+  ${SidebarNavigationBaseItemLink}.active > & {
     color: ${cssVar('color-icon-accent')};
   }
 `;
