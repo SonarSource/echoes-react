@@ -22,6 +22,7 @@ import { matchers } from '@emotion/jest';
 import { screen } from '@testing-library/react';
 import { createRef, type Ref } from 'react';
 import { renderWithMemoryRouter } from '~common/helpers/test-utils';
+import { cssVar } from '~utils/design-tokens';
 import { IconBranch, IconClock } from '../../../icons';
 import { SidebarNavigationItem, SidebarNavigationItemProps } from '../SidebarNavigationItem';
 
@@ -123,6 +124,25 @@ describe('active state behavior', () => {
     setupSidebarNavigationItem({ to: '/second' });
 
     expect(screen.getByRole('link')).not.toHaveClass('active');
+  });
+
+  it('should only apply bold and accent styles to the active route, not on pointer press', () => {
+    setupSidebarNavigationItem({ to: '/second' });
+
+    const link = screen.getByRole('link');
+
+    expect(link).toHaveStyleRule(
+      'background-color',
+      cssVar('sidebar-navigation-item-colors-background-active'),
+      { target: ':active' },
+    );
+    expect(link).not.toHaveStyleRule('font', expect.anything(), { target: ':active' });
+    expect(link).not.toHaveStyleRule('color', expect.anything(), { target: ':active' });
+
+    expect(link).toHaveStyleRule('font', cssVar('typography-text-default-semi-bold'), {
+      target: '.active',
+    });
+    expect(link).toHaveStyleRule('color', cssVar('color-text-accent'), { target: '.active' });
   });
 });
 

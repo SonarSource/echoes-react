@@ -45,6 +45,7 @@ export const base: Story = {
   args: {
     Icon: IconBranch,
     children: 'Navigation item',
+    to: '/projects',
   },
 };
 
@@ -64,5 +65,6 @@ export const suffixed: Story = {
         New!
       </Badge>
     ),
+    to: '/projects',
   },
 };
