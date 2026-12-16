@@ -92,6 +92,6 @@ const selectGlobalStyles = css`
     color: ${cssVar('color-text-subtle')};
     text-align: center;
 
-    padding: ${cssVar('dimension-space-50')} ${cssVar('dimension-space-0')};
+    padding: ${cssVar('dimension-space-50')} ${cssVar('dimension-space-150')};
   }
 `;
