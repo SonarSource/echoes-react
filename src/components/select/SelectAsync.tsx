@@ -21,7 +21,6 @@
 import { forwardRef, useCallback, useRef } from 'react';
 import { PropsWithLabels } from '~types/utils';
 import { SelectBase, SelectBaseProps } from './SelectCommons';
-import { SelectOption } from './SelectTypes';
 
 export type SelectAsyncProps = Omit<SelectBaseProps, 'filter' | 'isSearchable' | 'onSearch'> &
   Required<Pick<SelectBaseProps, 'onSearch'>>;
@@ -31,20 +30,10 @@ export const SelectAsync = forwardRef<HTMLInputElement, PropsWithLabels<SelectAs
     const { onChange, onSearch, value, ...selectProps } = props;
 
     const previousSearchQuery = useRef<string>('');
-    const selectedOptionRef = useRef<SelectOption | null>(null);
 
-    const handleSearch = useCallback(
+    const handleSearchInput = useCallback(
       (searchQuery: string) => {
-        // Avoid repeated queries (this callback is triggered repeatedly with the same query)
-        const queryIsRepeated = searchQuery === previousSearchQuery.current;
-        if (onSearch === undefined || queryIsRepeated) {
-          return;
-        }
-
-        // Prevent search from being triggered when we select a value
-        const searchQueryIsCurrentOptionLabel = searchQuery === selectedOptionRef.current?.label;
-
-        if (!searchQueryIsCurrentOptionLabel) {
+        if (searchQuery !== previousSearchQuery.current) {
           previousSearchQuery.current = searchQuery;
           onSearch(searchQuery);
         }
@@ -52,25 +41,29 @@ export const SelectAsync = forwardRef<HTMLInputElement, PropsWithLabels<SelectAs
       [onSearch],
     );
 
-    const handleChange = useCallback(
-      (value: string | null, option: SelectOption | null) => {
-        /*
-         * Current selected option value is saved to prevent the search
-         * from being triggered when we select a value. (See comment above `selectedOptionLabel`)
-         */
-        selectedOptionRef.current = option;
-
-        onChange(value, option);
+    // Mantine reports both input edits and automatic selected-label updates here. Input edits
+    // have already reached handleSearchInput during capture, so nonempty updates only record text.
+    // Example: search for "ad", then select "salad". Set previousSearchQuery to "salad".
+    // Otherwise it still contains "ad", and searching for "ad" again is ignored as a duplicate.
+    // Empty resets still notify consumers so they can restore their default suggestions
+    const handleSearchChange = useCallback(
+      (searchQuery: string) => {
+        if (searchQuery === '') {
+          handleSearchInput(searchQuery);
+        } else {
+          previousSearchQuery.current = searchQuery;
+        }
       },
-      [onChange],
+      [handleSearchInput],
     );
 
     return (
       <SelectBase
         filter={() => true} // Filtering is done on search
         isSearchable
-        onChange={handleChange}
-        onSearch={handleSearch}
+        onChange={onChange}
+        onSearch={handleSearchChange}
+        onSearchInput={handleSearchInput}
         ref={ref}
         value={value ?? null}
         {...selectProps}

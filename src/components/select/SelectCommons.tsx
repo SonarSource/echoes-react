@@ -19,7 +19,11 @@
  */
 
 import styled from '@emotion/styled';
-import { Select as MantineSelect, SelectProps as MantineSelectProps } from '@mantine/core';
+import {
+  getRootElement,
+  Select as MantineSelect,
+  SelectProps as MantineSelectProps,
+} from '@mantine/core';
 import { forwardRef, MouseEvent, useCallback, useContext, useEffect, useId } from 'react';
 import { useIntl } from 'react-intl';
 import { PortalContext } from '~common/components/PortalContext';
@@ -87,7 +91,12 @@ export interface SelectBaseProps extends ValidationProps, FormFieldPropsSubset {
   valueIcon?: MantineSelectProps['leftSection'];
 }
 
-export const SelectBase = forwardRef<HTMLInputElement, PropsWithLabels<SelectBaseProps>>(
+interface SelectBaseInternalProps extends SelectBaseProps {
+  // Input edits only, so SelectAsync can distinguish typing from selected-label updates
+  onSearchInput?: (searchQuery: string) => void;
+}
+
+export const SelectBase = forwardRef<HTMLInputElement, PropsWithLabels<SelectBaseInternalProps>>(
   (props, forwardedRef) => {
     const {
       ariaLabel,
@@ -110,6 +119,7 @@ export const SelectBase = forwardRef<HTMLInputElement, PropsWithLabels<SelectBas
       messageValid,
       onChange,
       onSearch,
+      onSearchInput,
       onOpen,
       optionComponent,
       optionType = SelectOptionType.Check,
@@ -213,6 +223,17 @@ export const SelectBase = forwardRef<HTMLInputElement, PropsWithLabels<SelectBas
             </StyledLoadingSkeleton>
           }
           onChange={onChange}
+          onChangeCapture={(event) => {
+            // Search before onSearchChange saves the new text. If it runs first, SelectAsync will
+            // think the user entered the same query again and skip the search.
+            // Choosing an option fills the input without firing this event
+            const input = event.currentTarget;
+
+            // When the input is not focused, leave browser autofill to Mantine
+            if (getRootElement(input).activeElement === input) {
+              onSearchInput?.(input.value);
+            }
+          }}
           onDropdownOpen={onOpen}
           onSearchChange={onSearch}
           ref={setRef}

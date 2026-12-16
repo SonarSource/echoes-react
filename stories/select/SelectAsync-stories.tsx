@@ -17,10 +17,12 @@
  * along with this program; if not, write to the Free Software Foundation,
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
+
+import styled from '@emotion/styled';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ComponentProps, useCallback, useState } from 'react';
 import { fn } from 'storybook/test';
-import { FormFieldWidth } from '../../src';
+import { cssVar, FormFieldWidth, MessageCallout, MessageVariety, Text } from '../../src';
 import { IconPeople } from '../../src/components/icons';
 import { SelectAsync, SelectOption } from '../../src/components/select';
 import {
@@ -45,11 +47,30 @@ export default meta;
 type Story = StoryObj<typeof SelectAsync>;
 
 export const SimpleAsync: Story = {
-  args: {},
+  args: { onSearch: fn() },
   render: (args) => (
-    <div>
+    <SelectAsyncExample>
+      <MessageCallout title="Try repeating a search" variety={MessageVariety.Info}>
+        <Text as="ol">
+          <li>
+            Search for <strong>ad</strong> and select <strong>salad</strong>.
+          </li>
+
+          <li>
+            Reopen the dropdown, select all text and enter <strong>ad</strong> again.
+          </li>
+
+          <li>Watch the search history below update with another entry.</li>
+        </Text>
+      </MessageCallout>
+
       <Wrapper args={args} />
-    </div>
+
+      <Text as="p" isSubtle size="small">
+        <strong>Expected:</strong> Two searches for <strong>ad</strong>, with no extra search when
+        you select an option.
+      </Text>
+    </SelectAsyncExample>
   ),
 };
 
@@ -96,19 +117,23 @@ interface Props {
 }
 
 function Wrapper({ args }: Props) {
+  const { onSearch } = args;
   const [options, setOptions] = useState(data);
   const [loading, setLoading] = useState(false);
   const [selection, setSelection] = useState<string>();
+  const [searches, setSearches] = useState<string[]>([]);
 
   const doSearch = useCallback(
     (q: string) => {
+      setSearches((previous) => [...previous, q]);
+      onSearch?.(q);
       setLoading(true);
       setTimeout(() => {
         setOptions(data.filter((d) => d.label.includes(q)));
         setLoading(false);
       }, SEARCH_DELAY);
     },
-    [setLoading],
+    [onSearch],
   );
 
   const doChange = useCallback(
@@ -130,9 +155,21 @@ function Wrapper({ args }: Props) {
       />
       <br />
       <div>Selected: {selection ?? '- None -'}</div>
+
+      <SelectAsyncSearchHistory
+        title={`Searches (${searches.length})`}
+        variety={MessageVariety.Info}>
+        <Text as="p" isHighlighted size="large">
+          {searches.length === 0
+            ? 'No searches yet'
+            : searches.map((query) => query || '(empty)').join(' → ')}
+        </Text>
+      </SelectAsyncSearchHistory>
     </div>
   );
 }
+
+Wrapper.displayName = 'SelectAsyncStory';
 
 function SelectItemComponent({ label }: Readonly<SelectOption>) {
   return (
@@ -145,3 +182,19 @@ function SelectItemComponent({ label }: Readonly<SelectOption>) {
 }
 
 SelectItemComponent.displayName = 'SelectItem';
+
+const SelectAsyncExample = styled.section`
+  display: flex;
+  flex-direction: column;
+  gap: ${cssVar('dimension-space-200')};
+  max-width: 100%;
+  width: min-content;
+`;
+
+SelectAsyncExample.displayName = 'SelectAsyncExample';
+
+const SelectAsyncSearchHistory = styled(MessageCallout)`
+  margin-top: ${cssVar('dimension-space-200')};
+`;
+
+SelectAsyncSearchHistory.displayName = 'SelectAsyncSearchHistory';
