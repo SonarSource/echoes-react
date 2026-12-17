@@ -18,7 +18,8 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { SubmitEvent, useState } from 'react';
+import { ComponentProps, SubmitEvent, useState } from 'react';
+import { isDefined } from '~common/helpers/types';
 import { Button, ButtonVariety, FileInput, FormFieldValidation } from '../src';
 import { basicWrapperDecorator } from './helpers/BasicWrapper';
 import { formFieldsArgTypes, toTextControlArgTypes } from './helpers/arg-types';
@@ -105,10 +106,12 @@ export const WithValidation: Story = {
     messageValid: 'Configuration file selected',
     width: 'large',
   },
-  render: () => <FileInputWithValidation />,
+  render: (args) => <FileInputWithValidation {...args} />,
 };
 
-function FileInputWithValidation() {
+function FileInputWithValidation(props: ComponentProps<typeof FileInput>) {
+  const { isMultiple, labelFilesSelected, onFileSelected, onFilesSelected, ...fileInputProps } =
+    props;
   const [validation, setValidation] = useState<`${FormFieldValidation}`>(FormFieldValidation.None);
   const [hasFile, setHasFile] = useState(false);
 
@@ -120,18 +123,12 @@ function FileInputWithValidation() {
   return (
     <form noValidate onSubmit={onSubmit}>
       <FileInput
-        accept=".json"
-        helpText="Upload the monorepo configuration file."
-        isRequired
-        label="Configuration"
-        messageInvalid="A configuration file is required"
-        messageValid="Configuration file selected"
+        {...fileInputProps}
         onFileSelected={(file) => {
-          setHasFile(file !== undefined);
+          setHasFile(isDefined(file));
           setValidation(FormFieldValidation.None);
         }}
         validation={validation}
-        width="large"
       />
       <br />
       <Button type="submit" variety={ButtonVariety.Primary}>

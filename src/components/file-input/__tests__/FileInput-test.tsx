@@ -18,17 +18,20 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 import { screen } from '@testing-library/react';
-import { createRef, useState } from 'react';
+import { createRef, ReactNode, useState } from 'react';
 import { render } from '~common/helpers/test-utils';
-import { FileInput } from '../FileInput';
+import { FileInput, FileInputProps } from '../FileInput';
 
 const FILE_A = new File(['a'], 'private-key.pem', { type: 'application/x-pem-file' });
 const FILE_B = new File(['b'], 'config.json', { type: 'application/json' });
 const FILE_C = new File(['c'], 'other.json', { type: 'application/json' });
 
-function setupFileInput(props: Record<string, unknown> = {}) {
+function setupFileInput(props: FileInputProps, siblings?: ReactNode) {
   const view = render(
-    <FileInput data-testid="native-input" label="Backup" {...(props as object)} />,
+    <>
+      {siblings}
+      <FileInput data-testid="native-input" {...props} />
+    </>,
   );
 
   return {
@@ -37,8 +40,49 @@ function setupFileInput(props: Record<string, unknown> = {}) {
   };
 }
 
+function setupFileInputInForm(props: FileInputProps) {
+  const view = render(
+    <form>
+      <FileInput data-testid="native-input" {...props} />
+      <button type="reset">Reset</button>
+    </form>,
+  );
+
+  return { ...view, getNativeInput: () => screen.getByTestId<HTMLInputElement>('native-input') };
+}
+
+function ResettableForm({ onFileSelected }: Readonly<{ onFileSelected: (file?: File) => void }>) {
+  const [file, setFile] = useState<File>();
+
+  return (
+    <form onReset={() => setFile(undefined)}>
+      <FileInput
+        data-testid="native-input"
+        label="Backup"
+        onFileSelected={(newFile) => {
+          onFileSelected(newFile);
+          setFile(newFile);
+        }}
+      />
+      <button type="reset">Reset</button>
+      <p>parent file: {typeof file}</p>
+    </form>
+  );
+}
+
+function setupResettableForm(onFileSelected: (file?: File) => void) {
+  const view = render(<ResettableForm onFileSelected={onFileSelected} />);
+
+  return { ...view, getNativeInput: () => screen.getByTestId<HTMLInputElement>('native-input') };
+}
+
+/** user-event fakes the `files` property, so emulate what a native form reset does to the input */
+function emptyNativeInputFiles(input: HTMLInputElement) {
+  Object.defineProperty(input, 'files', { configurable: true, value: [] });
+}
+
 it('should render a labelled button and the empty state text', () => {
-  setupFileInput({ helpText: 'Pick a file' });
+  setupFileInput({ label: 'Backup', helpText: 'Pick a file' });
 
   expect(screen.getByRole('button', { name: 'Backup Choose file' })).toBeInTheDocument();
   expect(screen.getByRole('button', { description: 'Pick a file' })).toBeInTheDocument();
@@ -46,7 +90,7 @@ it('should render a labelled button and the empty state text', () => {
 });
 
 it('should open the file picker from the button and from the label', async () => {
-  const { getNativeInput, user } = setupFileInput();
+  const { getNativeInput, user } = setupFileInput({ label: 'Backup' });
   const onNativeClick = jest.fn();
   getNativeInput().addEventListener('click', onNativeClick);
 
@@ -59,7 +103,7 @@ it('should open the file picker from the button and from the label', async () =>
 
 it('should not clear an existing selection when the label is clicked', async () => {
   const onFileSelected = jest.fn();
-  const { getNativeInput, user } = setupFileInput({ onFileSelected });
+  const { getNativeInput, user } = setupFileInput({ label: 'Backup', onFileSelected });
   const onNativeClick = jest.fn();
 
   await user.upload(getNativeInput(), FILE_A);
@@ -76,30 +120,36 @@ it('should not clear an existing selection when the label is clicked', async () 
 
 it('should reset the selection when the parent form is reset', async () => {
   const onFileSelected = jest.fn();
-  const view = render(
-    <form data-testid="form">
-      <FileInput data-testid="native-input" label="Backup" onFileSelected={onFileSelected} />
-      <button type="reset">Reset</button>
-    </form>,
-  );
+  const { getNativeInput, user } = setupFileInputInForm({ label: 'Backup', onFileSelected });
 
-  await view.user.upload(screen.getByTestId('native-input'), FILE_A);
+  await user.upload(getNativeInput(), FILE_A);
   expect(screen.getByText('private-key.pem')).toBeInTheDocument();
 
-  // user-event fakes the `files` property, emulate what a native reset does to the input
-  Object.defineProperty(screen.getByTestId('native-input'), 'files', {
-    configurable: true,
-    value: [],
-  });
-  await view.user.click(screen.getByRole('button', { name: 'Reset' }));
+  emptyNativeInputFiles(getNativeInput());
+  await user.click(screen.getByRole('button', { name: 'Reset' }));
 
   expect(await screen.findByText('No file selected')).toBeInTheDocument();
   expect(onFileSelected).toHaveBeenLastCalledWith(undefined);
   expect(screen.getByRole('button', { name: 'Backup Choose file' })).toBeInTheDocument();
 });
 
+it('should reset the selection when the form it is associated with through the form prop is reset', async () => {
+  const { getNativeInput, user } = setupFileInput(
+    { form: 'outer-form', label: 'Backup' },
+    <form id="outer-form">
+      <button type="reset">Reset</button>
+    </form>,
+  );
+
+  await user.upload(getNativeInput(), FILE_A);
+  emptyNativeInputFiles(getNativeInput());
+  await user.click(screen.getByRole('button', { name: 'Reset' }));
+
+  expect(await screen.findByText('No file selected')).toBeInTheDocument();
+});
+
 it('should open the file picker with the keyboard', async () => {
-  const { getNativeInput, user } = setupFileInput();
+  const { getNativeInput, user } = setupFileInput({ label: 'Backup' });
   const click = jest.spyOn(getNativeInput(), 'click');
 
   await user.tab();
@@ -112,7 +162,7 @@ it('should open the file picker with the keyboard', async () => {
 
 it('should select a single file, display its name and clear it', async () => {
   const onFileSelected = jest.fn();
-  const { getNativeInput, user } = setupFileInput({ onFileSelected });
+  const { getNativeInput, user } = setupFileInput({ label: 'Backup', onFileSelected });
 
   await user.upload(getNativeInput(), FILE_A);
 
@@ -129,7 +179,7 @@ it('should select a single file, display its name and clear it', async () => {
 });
 
 it('should announce selection changes through a polite live region while focus stays on the button', async () => {
-  const { getNativeInput, user } = setupFileInput({ isMultiple: true });
+  const { getNativeInput, user } = setupFileInput({ label: 'Backup', isMultiple: true });
 
   // The live region is already mounted with the neutral default text, and it must be the same
   // element whose content changes, otherwise assistive technologies would not announce the update
@@ -147,35 +197,12 @@ it('should announce selection changes through a polite live region while focus s
 
 it('should reset the selection when a form reset also re-renders the parent with new callbacks', async () => {
   const onFileSelected = jest.fn();
+  const { getNativeInput, user } = setupResettableForm(onFileSelected);
 
-  function ResettableForm() {
-    const [file, setFile] = useState<File>();
-
-    return (
-      <form onReset={() => setFile(undefined)}>
-        <FileInput
-          data-testid="native-input"
-          label="Backup"
-          onFileSelected={(file) => {
-            onFileSelected(file);
-            setFile(file);
-          }}
-        />
-        <button type="reset">Reset</button>
-        <p>parent file: {typeof file}</p>
-      </form>
-    );
-  }
-
-  const { user } = render(<ResettableForm />);
-
-  await user.upload(screen.getByTestId('native-input'), FILE_A);
+  await user.upload(getNativeInput(), FILE_A);
   expect(screen.getByText('parent file: object')).toBeInTheDocument();
 
-  Object.defineProperty(screen.getByTestId('native-input'), 'files', {
-    configurable: true,
-    value: [],
-  });
+  emptyNativeInputFiles(getNativeInput());
   onFileSelected.mockClear();
   await user.click(screen.getByRole('button', { name: 'Reset' }));
 
@@ -186,7 +213,7 @@ it('should reset the selection when a form reset also re-renders the parent with
 
 it('should clear the selection with the keyboard', async () => {
   const onFileSelected = jest.fn();
-  const { getNativeInput, user } = setupFileInput({ onFileSelected });
+  const { getNativeInput, user } = setupFileInput({ label: 'Backup', onFileSelected });
 
   await user.upload(getNativeInput(), FILE_A);
   screen.getByRole('button', { name: 'Backup Clear' }).focus();
@@ -198,7 +225,11 @@ it('should clear the selection with the keyboard', async () => {
 
 it('should select several files when isMultiple is set', async () => {
   const onFilesSelected = jest.fn();
-  const { getNativeInput, user } = setupFileInput({ isMultiple: true, onFilesSelected });
+  const { getNativeInput, user } = setupFileInput({
+    label: 'Backup',
+    isMultiple: true,
+    onFilesSelected,
+  });
 
   expect(getNativeInput()).toHaveAttribute('multiple');
   expect(screen.getByRole('button', { name: 'Backup Choose files' })).toBeInTheDocument();
@@ -215,7 +246,7 @@ it('should select several files when isMultiple is set', async () => {
 });
 
 it('should use the singular form when one file is selected with isMultiple', async () => {
-  const { getNativeInput, user } = setupFileInput({ isMultiple: true });
+  const { getNativeInput, user } = setupFileInput({ label: 'Backup', isMultiple: true });
 
   await user.upload(getNativeInput(), FILE_B);
 
@@ -224,6 +255,7 @@ it('should use the singular form when one file is selected with isMultiple', asy
 
 it('should allow overriding every label', async () => {
   const { getNativeInput, user } = setupFileInput({
+    label: 'Backup',
     isMultiple: true,
     labelChoose: 'Browse',
     labelClear: 'Remove',
@@ -243,6 +275,7 @@ it('should allow overriding every label', async () => {
 it('should forward accept, name, required and the ref to the native input', () => {
   const ref = createRef<HTMLInputElement>();
   const { getNativeInput } = setupFileInput({
+    label: 'Backup',
     accept: '.pem',
     isRequired: true,
     name: 'backup',
@@ -257,21 +290,67 @@ it('should forward accept, name, required and the ref to the native input', () =
 });
 
 it('should be disabled when isDisabled is set', () => {
-  const { getNativeInput } = setupFileInput({ isDisabled: true });
+  const { getNativeInput } = setupFileInput({ label: 'Backup', isDisabled: true });
 
   expect(screen.getByRole('button', { name: /Choose file/ })).toBeDisabled();
   expect(getNativeInput()).toBeDisabled();
 });
 
 it('should support aria labelling without a visible label', () => {
-  render(<FileInput ariaLabel="Upload the backup" />);
+  setupFileInput({ ariaLabel: 'Upload the backup' });
 
   expect(screen.getByRole('button', { name: 'Upload the backup' })).toBeInTheDocument();
 });
 
+it('should let ariaLabel override the visible label for the button name', () => {
+  setupFileInput({ ariaLabel: 'Upload the backup', label: 'Backup' });
+
+  const button = screen.getByRole('button', { name: 'Upload the backup' });
+  expect(button).toBeInTheDocument();
+  expect(button).not.toHaveAttribute('aria-labelledby');
+});
+
+it('should name the button after the element referenced by ariaLabelledBy', () => {
+  setupFileInput({ ariaLabelledBy: 'external-label' }, <span id="external-label">External</span>);
+
+  expect(screen.getByRole('button', { name: 'External Choose file' })).toBeInTheDocument();
+});
+
+it('should expose the required state to assistive technologies', () => {
+  setupFileInput({ helpText: 'Pick a file', isRequired: true, label: 'Backup' });
+
+  expect(screen.getByRole('button', { name: 'Backup Choose file' })).toHaveAccessibleDescription(
+    'Pick a file Required',
+  );
+});
+
+it('should allow overriding the required text', () => {
+  setupFileInput({ isRequired: true, label: 'Backup', labelRequired: 'Mandatory' });
+
+  expect(screen.getByRole('button', { name: 'Backup Choose file' })).toHaveAccessibleDescription(
+    'Mandatory',
+  );
+});
+
+it('should not expose a required state when the field is optional', () => {
+  setupFileInput({ label: 'Backup' });
+
+  expect(
+    screen.getByRole('button', { name: 'Backup Choose file' }),
+  ).not.toHaveAccessibleDescription();
+});
+
+it('should hand the focus over to the button when the hidden native input is focused', () => {
+  const { getNativeInput } = setupFileInput({ label: 'Backup' });
+
+  getNativeInput().focus();
+
+  expect(screen.getByRole('button', { name: 'Backup Choose file' })).toHaveFocus();
+});
+
 it('should display the validation message instead of the help text', () => {
   const commonProps = { helpText: 'Pick a file', messageInvalid: 'A file is required' };
-  const { rerender } = setupFileInput({ ...commonProps, validation: 'none' });
+  const { rerender } = setupFileInput({ label: 'Backup', ...commonProps, validation: 'none' });
 
   expect(screen.queryByText('A file is required')).not.toBeInTheDocument();
   expect(screen.getByText('Pick a file')).toBeVisible();
@@ -284,6 +363,7 @@ it('should display the validation message instead of the help text', () => {
 
 it("shouldn't have any a11y violations", async () => {
   const { container, user, getNativeInput } = setupFileInput({
+    label: 'Backup',
     helpText: 'Help text',
     isRequired: true,
   });

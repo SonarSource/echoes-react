@@ -43,6 +43,10 @@
     "defaultMessage": "No file selected",
     "description": "Text of the FileInput when no file is selected"
   },
+  "file_input.required": {
+    "defaultMessage": "Required",
+    "description": "Screen reader text announced when the FileInput is required"
+  },
   "filter.dropdown.apply": {
     "defaultMessage": "Apply filters",
     "description": "Label for the button that applies the pending filter selection"

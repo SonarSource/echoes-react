@@ -26,9 +26,11 @@ import {
   useEffect,
   useEffectEvent,
   useId,
+  useRef,
   useState,
 } from 'react';
 import { IntlShape, useIntl } from 'react-intl';
+import { screenReaderOnly, truncate } from '~common/helpers/styles';
 import { isDefined } from '~common/helpers/types';
 import { useForwardedRef } from '~common/helpers/useForwardedRef';
 import { PropsWithLabels, TextNodeOptional } from '~types/utils';
@@ -82,6 +84,12 @@ interface FileInputPropsBase extends ValidationProps, FormFieldPropsSubset, Inpu
    */
   labelNoFile?: string;
   /**
+   * Text announced by screen readers when the field is required (optional).
+   *
+   * @defaultValue "Required"
+   */
+  labelRequired?: string;
+  /**
    * Ref to the underlying `<input type="file">` element (optional).
    */
   ref?: Ref<HTMLInputElement>;
@@ -110,7 +118,7 @@ interface FileInputSingleProps {
 
 interface FileInputMultipleProps {
   /**
-   * Whether the input accepts several files (optional).
+   * Enables the selection of several files.
    */
   isMultiple: true;
   /**
@@ -152,6 +160,7 @@ export function FileInput(props: Readonly<FileInputProps>) {
     ariaLabel,
     ariaLabelledBy,
     className,
+    form,
     helpText,
     helpToggletipProps,
     id,
@@ -163,6 +172,7 @@ export function FileInput(props: Readonly<FileInputProps>) {
     labelClear,
     labelFilesSelected,
     labelNoFile,
+    labelRequired,
     messageInvalid,
     messageValid,
     onFileSelected,
@@ -175,6 +185,7 @@ export function FileInput(props: Readonly<FileInputProps>) {
 
   const intl = useIntl();
   const [inputRef, setInputRef] = useForwardedRef(ref ?? null);
+  const buttonRef = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 
   const defaultId = `${useId()}fileinput`;
@@ -212,7 +223,7 @@ export function FileInput(props: Readonly<FileInputProps>) {
       return;
     }
 
-    if (inputRef.current) {
+    if (isDefined(inputRef.current)) {
       inputRef.current.value = '';
     }
     setSelectedFiles([]);
@@ -240,6 +251,7 @@ export function FileInput(props: Readonly<FileInputProps>) {
     let timeout: ReturnType<typeof setTimeout> | undefined;
 
     const handleFormReset = () => {
+      clearTimeout(timeout);
       timeout = setTimeout(syncSelectionAfterFormReset, 0);
     };
 
@@ -249,7 +261,7 @@ export function FileInput(props: Readonly<FileInputProps>) {
       form.removeEventListener('reset', handleFormReset);
       clearTimeout(timeout);
     };
-  }, [hasSelection, inputRef]);
+  }, [form, hasSelection, inputRef]);
 
   const buttonLabel = getButtonLabel({ hasSelection, intl, isMultiple, labelChoose, labelClear });
 
@@ -267,7 +279,26 @@ export function FileInput(props: Readonly<FileInputProps>) {
   // picker and never triggers the button's "clear" action.
   const buttonId = `${controlId}-button`;
   const buttonTextId = `${buttonId}-text`;
-  const buttonLabelledBy = isDefined(label) ? `${labelId} ${buttonTextId}` : undefined;
+  const requiredTextId = `${controlId}-required`;
+  const buttonLabelledBy = getButtonLabelledBy({
+    ariaLabel,
+    ariaLabelledBy,
+    buttonTextId,
+    hasLabel: isDefined(label),
+    labelId,
+  });
+  // The required indicator of the label is hidden from assistive technologies and `aria-required`
+  // isn't supported on buttons, so the required state is exposed through the button's description.
+  const buttonDescribedBy = isRequired
+    ? [describedBy, requiredTextId].filter(isDefined).join(' ')
+    : describedBy;
+  const requiredLabel =
+    labelRequired ??
+    intl.formatMessage({
+      id: 'file_input.required',
+      defaultMessage: 'Required',
+      description: 'Screen reader text announced when the FileInput is required',
+    });
 
   return (
     <FormField
@@ -286,33 +317,40 @@ export function FileInput(props: Readonly<FileInputProps>) {
       validationMessageId={validationMessageId}
       width={width}>
       <FileInputWrapper>
-        <Button
-          aria-describedby={describedBy}
-          aria-labelledby={
-            isDefined(ariaLabelledBy) ? `${ariaLabelledBy} ${buttonTextId}` : buttonLabelledBy
-          }
+        <FileInputButton
+          aria-describedby={buttonDescribedBy}
+          aria-labelledby={buttonLabelledBy}
           ariaLabel={ariaLabel}
           id={buttonId}
           isDisabled={isDisabled}
-          onClick={handleButtonClick}>
+          onClick={handleButtonClick}
+          ref={buttonRef}>
           <span id={buttonTextId}>{buttonLabel}</span>
-        </Button>
+        </FileInputButton>
         {/* Always mounted so assistive technologies announce selection changes while focus stays on the button */}
         <FileInputSelection aria-live="polite" isSubtle>
           {selectionLabel}
         </FileInputSelection>
+        {isRequired && (
+          <FileInputRequiredText id={requiredTextId}>{requiredLabel}</FileInputRequiredText>
+        )}
         <FileInputNative
+          // Everything above this line can't be overridden by the \`restProps\` object
+          {...restProps}
           accept={accept}
           aria-hidden
           disabled={isDisabled}
+          form={form}
           id={controlId}
           multiple={isMultiple}
           onChange={handleChange}
+          // The native input is hidden, so whatever focuses it (label click, native validation)
+          // hands the focus over to the visible button.
+          onFocus={() => buttonRef.current?.focus()}
           ref={setInputRef}
           required={isRequired}
           tabIndex={-1}
           type="file"
-          {...restProps}
         />
       </FileInputWrapper>
     </FormField>
@@ -320,6 +358,33 @@ export function FileInput(props: Readonly<FileInputProps>) {
 }
 
 FileInput.displayName = 'FileInput';
+
+interface ButtonLabelledByParams {
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
+  buttonTextId: string;
+  hasLabel: boolean;
+  labelId: string;
+}
+
+/**
+ * The button is named after the field (visible label or `ariaLabelledBy`) followed by its own text.
+ * An explicit `ariaLabel` replaces that composed name, and `aria-labelledby` would take precedence
+ * over `aria-label`, so it must not be set in that case.
+ */
+function getButtonLabelledBy(params: Readonly<ButtonLabelledByParams>) {
+  const { ariaLabel, ariaLabelledBy, buttonTextId, hasLabel, labelId } = params;
+
+  if (isDefined(ariaLabelledBy)) {
+    return `${ariaLabelledBy} ${buttonTextId}`;
+  }
+
+  if (hasLabel && !isDefined(ariaLabel)) {
+    return `${labelId} ${buttonTextId}`;
+  }
+
+  return undefined;
+}
 
 interface ButtonLabelParams extends Pick<FileInputPropsBase, 'labelChoose' | 'labelClear'> {
   hasSelection: boolean;
@@ -413,30 +478,36 @@ const FileInputWrapper = styled.div`
 
 FileInputWrapper.displayName = 'FileInputWrapper';
 
+const FileInputButton = styled(Button)`
+  flex-shrink: 0;
+`;
+
+FileInputButton.displayName = 'FileInputButton';
+
 const FileInputSelection = styled(Text)`
   min-width: 0;
 
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  ${truncate}
 `;
 
 FileInputSelection.displayName = 'FileInputSelection';
+
+const FileInputRequiredText = styled.span`
+  ${screenReaderOnly}
+`;
+
+FileInputRequiredText.displayName = 'FileInputRequiredText';
 
 /**
  * The native input is only kept for form participation (submission, required validation) and for
  * the file picker. It is visually hidden rather than `display: none` so browsers can still anchor
  * their native validation bubble to it.
+ *
+ * It is clipped instead of using `pointer-events: none` so it never intercepts clicks meant for the
+ * button, while `userEvent.upload` keeps working on it in consumers' tests.
  */
 const FileInputNative = styled.input`
-  position: absolute;
-  bottom: 0;
-  left: 0;
-
-  width: 1px;
-  height: 1px;
-
-  opacity: 0;
+  ${screenReaderOnly}
 `;
 
 FileInputNative.displayName = 'FileInputNative';
