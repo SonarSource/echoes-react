@@ -134,7 +134,7 @@
   "dependencies": {
     "@mantine/core": "9.7.3",
     "@mantine/hooks": "9.7.3",
-    "@material-symbols/font-400": "0.50.0",
+    "@material-symbols/font-400": "0.51.0",
     "@radix-ui/react-alert-dialog": "1.2.1",
     "@radix-ui/react-checkbox": "1.4.1",
     "@radix-ui/react-dialog": "1.3.1",
