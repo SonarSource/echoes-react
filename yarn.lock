@@ -3560,10 +3560,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@material-symbols/font-400@npm:0.50.0":
-  version: 0.50.0
-  resolution: "@material-symbols/font-400@npm:0.50.0"
-  checksum: 10/9c6682945fdcb30fdfece1d1acc8a07b46f2258d38b154fb5fc0e3ea57b8b9a5271bd4e90132e595730e6f63a3d366530a72f0ca03371802fb3a3700f0613dc5
+"@material-symbols/font-400@npm:0.51.0":
+  version: 0.51.0
+  resolution: "@material-symbols/font-400@npm:0.51.0"
+  checksum: 10/bf19b8050ed15e03236999f8fdd7939f2e794f4b708cba21de9dfd0b46c0df757e415c28bb4ddd40d40042e3768a6913ce77f815e36147c66b8eb90d752ff983
   languageName: node
   linkType: hard
 
@@ -5557,7 +5557,7 @@ __metadata:
     "@formatjs/cli": "npm:6.23.1"
     "@mantine/core": "npm:9.7.3"
     "@mantine/hooks": "npm:9.7.3"
-    "@material-symbols/font-400": "npm:0.50.0"
+    "@material-symbols/font-400": "npm:0.51.0"
     "@radix-ui/react-alert-dialog": "npm:1.2.1"
     "@radix-ui/react-checkbox": "npm:1.4.1"
     "@radix-ui/react-dialog": "npm:1.3.1"
