@@ -71,7 +71,7 @@ export function FilterDropdownRightPanel(props: Readonly<FilterDropdownRightPane
   const listRef = useRef<FilterDropdownItemsListHandle>(null);
 
   const hasCustomContent = isCategoryWithContent(activeCategory);
-  const isLoadingItems = activeCategory?.isLoading || !isDefined(items);
+  const isLoadingItems = !hasCustomContent && (activeCategory?.isLoading || !isDefined(items));
 
   // When onSearch is provided, the consumer handles filtering and updates items directly.
   // Client-side filtering is only applied when isSearchable is true but onSearch is absent.

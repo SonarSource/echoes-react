@@ -306,13 +306,16 @@ describe('FilterDropdown', () => {
     const { user, rerender } = renderFilterDropdown({
       categories: [{ ...category, items: allItems }],
     });
-    category.onSearch.mockImplementation((query: string) => {
+
+    function renderLoading(items: typeof allItems) {
       rerender(
         createFilterDropdown({
-          categories: [{ ...category, isLoading: true, items: query ? allItems : emptyItems }],
+          categories: [{ ...category, isLoading: true, items }],
         }),
       );
-    });
+    }
+
+    category.onSearch.mockImplementation(() => renderLoading(allItems));
 
     await user.click(screen.getByRole('button', { name: 'Filters' }));
     await user.type(screen.getByRole('searchbox'), 'zzz');
@@ -327,6 +330,7 @@ describe('FilterDropdown', () => {
     expect(screen.queryByText('No results')).not.toBeInTheDocument();
     expect(screen.queryByText('No severities')).not.toBeInTheDocument();
 
+    category.onSearch.mockImplementationOnce(() => renderLoading(emptyItems));
     await user.clear(screen.getByRole('searchbox'));
 
     expect(category.onSearch).toHaveBeenLastCalledWith('');
@@ -475,6 +479,7 @@ describe('FilterDropdown', () => {
 
     expect(screen.getByRole('button', { name: 'Pick date' })).toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
   });
 
   it('moves focus into custom content on ArrowRight and back to the category on ArrowLeft', async () => {
