@@ -60,8 +60,8 @@ export interface FilterDropdownCategoryWithItems {
    */
   content?: never;
   /**
-   * Content shown in the right panel when `items` is defined but empty.
-   * Not shown while `items` is `undefined` — the loading state takes precedence.
+   * Content shown in the right panel when `items` is empty and there is no search query.
+   * An empty search result shows "No results". While `items` is `undefined`, the panel shows a spinner.
    * @defaultValue "No filter option available"
    */
   emptyContent?: TextNode;

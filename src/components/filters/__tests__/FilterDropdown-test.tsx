@@ -261,7 +261,7 @@ describe('FilterDropdown', () => {
     expect(screen.queryByText('No severities')).not.toBeInTheDocument();
   });
 
-  it('does not show emptyContent when a search filters all items out', async () => {
+  it('shows No results when client-side search filters all items out', async () => {
     const { user } = renderFilterDropdown({
       categories: [
         {
@@ -279,7 +279,43 @@ describe('FilterDropdown', () => {
     await user.type(screen.getByRole('searchbox'), 'zzz');
 
     expect(screen.queryByRole('checkbox', { name: 'High' })).not.toBeInTheDocument();
+    expect(screen.getByText('No results')).toBeInTheDocument();
     expect(screen.queryByText('No severities')).not.toBeInTheDocument();
+
+    await user.clear(screen.getByRole('searchbox'));
+
+    expect(screen.getByRole('checkbox', { name: 'High' })).toBeInTheDocument();
+    expect(screen.queryByText('No results')).not.toBeInTheDocument();
+  });
+
+  it('shows No results when the server returns no matches for a search', async () => {
+    const category = {
+      emptyContent: 'No severities',
+      id: 'severity',
+      isSearchable: true,
+      label: 'Severity',
+      onSearch: jest.fn(),
+    };
+    const { user, rerender } = renderFilterDropdown({
+      categories: [{ ...category, items: [{ label: 'High', value: 'high' }] }],
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+    await user.type(screen.getByRole('searchbox'), 'zzz');
+    expect(category.onSearch).toHaveBeenLastCalledWith('zzz');
+
+    rerender(createFilterDropdown({ categories: [{ ...category, items: undefined }] }));
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    expect(screen.queryByText('No results')).not.toBeInTheDocument();
+
+    rerender(createFilterDropdown({ categories: [{ ...category, items: [] }] }));
+    expect(screen.getByText('No results')).toBeInTheDocument();
+    expect(screen.queryByText('No severities')).not.toBeInTheDocument();
+
+    await user.clear(screen.getByRole('searchbox'));
+
+    expect(screen.getByText('No severities')).toBeInTheDocument();
+    expect(screen.queryByText('No results')).not.toBeInTheDocument();
   });
 
   it('shows a selection count badge on a category with pending selections', async () => {
@@ -502,9 +538,13 @@ describe('FilterDropdown', () => {
 });
 
 function renderFilterDropdown(props: Partial<FilterDropdownProps> = {}) {
-  return render(
+  return render(createFilterDropdown(props));
+}
+
+function createFilterDropdown(props: Partial<FilterDropdownProps>) {
+  return (
     <FilterDropdown categories={CATEGORIES} onApply={jest.fn()} onClear={jest.fn()} {...props}>
       <button type="button">Filters</button>
-    </FilterDropdown>,
+    </FilterDropdown>
   );
 }
