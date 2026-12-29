@@ -18,7 +18,7 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
-import { Ref, useCallback, useMemo, useRef, useState } from 'react';
+import { Ref, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FilterDropdownCategory,
   IndicatorDuplication,
@@ -191,31 +191,42 @@ function DateRangeContent({ ref }: Readonly<{ ref?: Ref<HTMLInputElement> }>) {
  * - Status: multi-select, client-side search, sync items
  * - Assignee: multi-select, async items, server-side search
  * - Date Range: custom content
+ * - Milestone: multi-select, empty items, custom emptyContent
  */
 export function useFilterDropdownCategories() {
   const dateInputRef = useRef<HTMLInputElement>(null);
-  const [assigneeItems, setAssigneeItems] = useState<FilterDropdownCategory['items']>(undefined);
+  const [assigneeItems, setAssigneeItems] = useState<FilterDropdownCategory['items']>([]);
+  const [isLoadingAssignees, setIsLoadingAssignees] = useState(true);
+  const assigneeRequest = useRef<{ query: string; timeout: ReturnType<typeof setTimeout> }>(null);
+
+  useEffect(() => () => clearTimeout(assigneeRequest.current?.timeout), []);
+
+  const loadAssigneeItems = useCallback((query: string, delay: number) => {
+    clearTimeout(assigneeRequest.current?.timeout);
+    setIsLoadingAssignees(true);
+    const timeout = setTimeout(() => {
+      const matched = ALL_ASSIGNEE_ITEMS.filter((item) =>
+        item.label.toLowerCase().includes(query.toLowerCase()),
+      );
+      setAssigneeItems(withRandomCounts(matched));
+      setIsLoadingAssignees(false);
+    }, delay);
+    assigneeRequest.current = { query, timeout };
+  }, []);
 
   const handleCategorySelect = useCallback(
     (id: string) => {
-      if (id === 'assignee' && assigneeItems === undefined) {
-        setTimeout(
-          () => setAssigneeItems(withRandomCounts(ALL_ASSIGNEE_ITEMS)),
-          randomDelay(1000, 3000),
-        );
+      if (id === 'assignee' && assigneeRequest.current?.query !== '') {
+        loadAssigneeItems('', randomDelay(1000, 3000));
       }
     },
-    [assigneeItems],
+    [loadAssigneeItems],
   );
 
-  const handleAssigneeSearch = useCallback((query: string) => {
-    setTimeout(() => {
-      const matched = ALL_ASSIGNEE_ITEMS.filter(
-        (item) => !query || item.label.toLowerCase().includes(query.toLowerCase()),
-      );
-      setAssigneeItems(withRandomCounts(matched));
-    }, 500);
-  }, []);
+  const handleAssigneeSearch = useCallback(
+    (query: string) => loadAssigneeItems(query, 500),
+    [loadAssigneeItems],
+  );
 
   const categories = useMemo<FilterDropdownCategory[]>(
     () => [
@@ -224,10 +235,12 @@ export function useFilterDropdownCategories() {
       { id: 'type', isMultiSelect: false, label: 'Type', items: TYPE_ITEMS },
       {
         id: 'assignee',
+        isLoading: isLoadingAssignees,
         isMultiSelect: true,
         isSearchable: true,
         items: assigneeItems,
         label: 'Assignee',
+        labelNotFound: 'No matching assignees',
         labelSearchPlaceholder: 'Search assignees…',
         onSearch: handleAssigneeSearch,
       },
@@ -239,8 +252,15 @@ export function useFilterDropdownCategories() {
         },
         label: 'Date Range',
       },
+      {
+        id: 'milestone',
+        isMultiSelect: true,
+        label: 'Milestone',
+        items: [],
+        emptyContent: <span>No milestones have been created yet</span>,
+      },
     ],
-    [assigneeItems, handleAssigneeSearch],
+    [assigneeItems, handleAssigneeSearch, isLoadingAssignees],
   );
 
   return { categories, onCategorySelect: handleCategorySelect };

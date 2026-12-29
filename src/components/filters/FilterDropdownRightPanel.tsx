@@ -23,6 +23,7 @@ import { useIntl } from 'react-intl';
 import { isDefined } from '~common/helpers/types';
 import { SearchInput } from '../search-input';
 import { Spinner } from '../spinner';
+import { Text } from '../typography';
 import {
   FilterDropdownItemsListHandle,
   FilterDropdownMultiSelectList,
@@ -30,6 +31,7 @@ import {
 } from './FilterDropdownItemsList';
 import {
   StyledCustomContent,
+  StyledEmptyContentWrapper,
   StyledRightPanel,
   StyledSearchHeader,
   StyledSpinnerWrapper,
@@ -69,7 +71,7 @@ export function FilterDropdownRightPanel(props: Readonly<FilterDropdownRightPane
   const listRef = useRef<FilterDropdownItemsListHandle>(null);
 
   const hasCustomContent = isCategoryWithContent(activeCategory);
-  const isLoadingItems = !hasCustomContent && !isDefined(items);
+  const isLoadingItems = !hasCustomContent && (activeCategory?.isLoading || !isDefined(items));
 
   // When onSearch is provided, the consumer handles filtering and updates items directly.
   // Client-side filtering is only applied when isSearchable is true but onSearch is absent.
@@ -79,6 +81,7 @@ export function FilterDropdownRightPanel(props: Readonly<FilterDropdownRightPane
           (item) => !searchQuery || item.label.toLowerCase().includes(searchQuery.toLowerCase()),
         )
       : items;
+  const isEmptyItems = !isLoadingItems && filteredItems?.length === 0;
 
   // For single-select, RadioGroup.Root needs the currently selected value within this category.
   const activeCategoryCurrentValue = isDefined(items)
@@ -161,7 +164,27 @@ export function FilterDropdownRightPanel(props: Readonly<FilterDropdownRightPane
           <Spinner isLoading />
         </StyledSpinnerWrapper>
       )}
+      <StyledEmptyContentWrapper role="status">
+        {isEmptyItems && (
+          <Text isSubtle>
+            {searchQuery
+              ? (activeCategory?.labelNotFound ??
+                formatMessage({
+                  id: 'select.not_results',
+                  defaultMessage: 'No results',
+                  description: 'Label indicating no option matches the search query',
+                }))
+              : (activeCategory?.emptyContent ??
+                formatMessage({
+                  id: 'filter.dropdown.emptyContent',
+                  defaultMessage: 'No filter option available',
+                  description: 'Default content shown when a filter category has no items',
+                }))}
+          </Text>
+        )}
+      </StyledEmptyContentWrapper>
       {!isLoadingItems &&
+        !isEmptyItems &&
         (activeCategory?.isMultiSelect ? (
           <FilterDropdownMultiSelectList
             categoryLabel={activeCategory.label}

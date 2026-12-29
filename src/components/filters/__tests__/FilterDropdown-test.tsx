@@ -217,7 +217,134 @@ describe('FilterDropdown', () => {
 
     await user.click(screen.getByRole('button', { name: 'Filters' }));
 
-    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
+  });
+
+  it('shows the default No filter option available when category items is an empty array', async () => {
+    const { user } = renderFilterDropdown({
+      categories: [{ id: 'severity', label: 'Severity', items: [] }],
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+
+    expect(screen.getByText('No filter option available')).toBeInTheDocument();
+  });
+
+  it('shows a custom emptyContent node instead of the default when provided', async () => {
+    const { user } = renderFilterDropdown({
+      categories: [
+        {
+          id: 'severity',
+          label: 'Severity',
+          items: [],
+          emptyContent: <span>No severities configured</span>,
+        },
+      ],
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+
+    expect(screen.getByText('No severities configured')).toBeInTheDocument();
+    expect(screen.queryByText('No filter option available')).not.toBeInTheDocument();
+  });
+
+  it('prioritizes the loading spinner over emptyContent while items is undefined', async () => {
+    const { user } = renderFilterDropdown({
+      categories: [
+        { id: 'severity', label: 'Severity', items: undefined, emptyContent: 'No severities' },
+      ],
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    expect(screen.queryByText('No severities')).not.toBeInTheDocument();
+  });
+
+  it('announces No results in the existing status region when client-side search finds no matches', async () => {
+    const { user } = renderFilterDropdown({
+      categories: [
+        {
+          id: 'severity',
+          isMultiSelect: true,
+          isSearchable: true,
+          label: 'Severity',
+          items: [{ label: 'High', value: 'high' }],
+          emptyContent: 'No severities',
+        },
+      ],
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+    const status = screen.getByRole('status');
+    const searchbox = screen.getByRole('searchbox');
+    expect(status).toBeEmptyDOMElement();
+    await user.type(searchbox, 'zzz');
+
+    expect(screen.queryByRole('checkbox', { name: 'High' })).not.toBeInTheDocument();
+    expect(status).toHaveTextContent('No results');
+    expect(searchbox).toHaveFocus();
+    expect(screen.queryByText('No severities')).not.toBeInTheDocument();
+
+    await user.clear(searchbox);
+
+    expect(screen.getByRole('checkbox', { name: 'High' })).toBeInTheDocument();
+    expect(status).toBeEmptyDOMElement();
+  });
+
+  it('shows loading while an async search resets after returning no matches', async () => {
+    const category = {
+      emptyContent: 'No severities',
+      id: 'severity',
+      isSearchable: true,
+      label: 'Severity',
+      labelNotFound: 'No matching severities',
+      onSearch: jest.fn(),
+    };
+    const allItems = [{ label: 'High', value: 'high' }];
+    const emptyItems: typeof allItems = [];
+    const { user, rerender } = renderFilterDropdown({
+      categories: [{ ...category, items: allItems }],
+    });
+
+    function renderLoading(items: typeof allItems) {
+      rerender(
+        createFilterDropdown({
+          categories: [{ ...category, isLoading: true, items }],
+        }),
+      );
+    }
+
+    category.onSearch.mockImplementation(() => renderLoading(allItems));
+
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+    await user.type(screen.getByRole('searchbox'), 'zzz');
+    expect(category.onSearch).toHaveBeenLastCalledWith('zzz');
+
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'High' })).not.toBeInTheDocument();
+    expect(screen.queryByText('No matching severities')).not.toBeInTheDocument();
+
+    rerender(createFilterDropdown({ categories: [{ ...category, items: emptyItems }] }));
+    expect(screen.getByText('No matching severities')).toBeInTheDocument();
+    expect(screen.queryByText('No results')).not.toBeInTheDocument();
+    expect(screen.queryByText('No severities')).not.toBeInTheDocument();
+
+    category.onSearch.mockImplementationOnce(() => renderLoading(emptyItems));
+    await user.clear(screen.getByRole('searchbox'));
+
+    expect(category.onSearch).toHaveBeenLastCalledWith('');
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    expect(screen.queryByText('No severities')).not.toBeInTheDocument();
+    expect(screen.queryByText('No matching severities')).not.toBeInTheDocument();
+
+    rerender(
+      createFilterDropdown({
+        categories: [{ ...category, isLoading: false, items: allItems }],
+      }),
+    );
+    expect(screen.getByRole('radio', { name: 'High' })).toBeInTheDocument();
+    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
   });
 
   it('shows a selection count badge on a category with pending selections', async () => {
@@ -352,6 +479,7 @@ describe('FilterDropdown', () => {
 
     expect(screen.getByRole('button', { name: 'Pick date' })).toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
   });
 
   it('moves focus into custom content on ArrowRight and back to the category on ArrowLeft', async () => {
@@ -440,9 +568,13 @@ describe('FilterDropdown', () => {
 });
 
 function renderFilterDropdown(props: Partial<FilterDropdownProps> = {}) {
-  return render(
+  return render(createFilterDropdown(props));
+}
+
+function createFilterDropdown(props: Partial<FilterDropdownProps>) {
+  return (
     <FilterDropdown categories={CATEGORIES} onApply={jest.fn()} onClear={jest.fn()} {...props}>
       <button type="button">Filters</button>
-    </FilterDropdown>,
+    </FilterDropdown>
   );
 }

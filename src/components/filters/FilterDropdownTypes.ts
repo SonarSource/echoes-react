@@ -20,7 +20,7 @@
 
 import { ReactNode, Ref } from 'react';
 import { isDefined } from '~common/helpers/types';
-import { TextNodeOptional } from '~types/utils';
+import { TextNode, TextNodeOptional } from '~types/utils';
 
 /**
  * A single selectable option within a FilterDropdown category.
@@ -60,10 +60,21 @@ export interface FilterDropdownCategoryWithItems {
    */
   content?: never;
   /**
+   * Content shown in the right panel when `items` is empty and there is no search query.
+   * An empty search result uses `labelNotFound`. The loading state takes precedence over both messages.
+   * @defaultValue "No filter option available"
+   */
+  emptyContent?: TextNode;
+  /**
    * Unique identifier for this category.
    * Used as the React key for the category list and passed to `onCategorySelect`.
    */
   id: string;
+  /**
+   * Shows the loading spinner in place of options and empty messages, even when `items` is provided.
+   * @defaultValue false
+   */
+  isLoading?: boolean;
   /**
    * Whether items in this category support multi-selection (checkboxes).
    * When false, only one item can be selected at a time (radio buttons).
@@ -85,6 +96,11 @@ export interface FilterDropdownCategoryWithItems {
    */
   label: string;
   /**
+   * Message shown when a nonempty search query matches no options in this category.
+   * @defaultValue "No results"
+   */
+  labelNotFound?: string;
+  /**
    * Placeholder text for the search input of this category.
    * @defaultValue "Search"
    */
@@ -93,7 +109,7 @@ export interface FilterDropdownCategoryWithItems {
    * Called every time the search query changes for this category.
    * When provided, the component skips its built-in client-side filtering and
    * delegates search entirely to the consumer. The consumer is expected to update
-   * `items` in response (e.g. after an async network call).
+   * `items` in response. Use `isLoading` while fetching results for the current query.
    * /!\ This callback is NOT debounced — implement debouncing in the parent component if needed.
    */
   onSearch?: (query: string) => void;
@@ -108,15 +124,25 @@ export interface FilterDropdownCategoryWithItems {
 export interface FilterDropdownCategoryWithContent {
   /**
    * Custom content to render in the right panel for this category.
-   * When set, `items`, `isMultiSelect`, `isSearchable`, `labelSearchPlaceholder`,
-   * and `onSearch` must not be provided.
+   * When set, `items`, `isLoading`, `isMultiSelect`, `isSearchable`, `labelNotFound`,
+   * `labelSearchPlaceholder`, and `onSearch` must not be provided.
    */
   content: ReactNode;
+  /**
+   * Not applicable when using custom content.
+   * @see FilterDropdownCategoryWithItems
+   */
+  emptyContent?: never;
   /**
    * Unique identifier for this category.
    * Used as the React key for the category list and passed to `onCategorySelect`.
    */
   id: string;
+  /**
+   * Not applicable when using custom content.
+   * @see FilterDropdownCategoryWithItems
+   */
+  isLoading?: never;
   /**
    * Not applicable when using custom content.
    * @see FilterDropdownCategoryWithItems
@@ -136,6 +162,11 @@ export interface FilterDropdownCategoryWithContent {
    * Display label for this category.
    */
   label: string;
+  /**
+   * Not applicable when using custom content.
+   * @see FilterDropdownCategoryWithItems
+   */
+  labelNotFound?: never;
   /**
    * Not applicable when using custom content.
    * @see FilterDropdownCategoryWithItems
