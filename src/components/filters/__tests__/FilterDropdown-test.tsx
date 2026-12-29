@@ -217,7 +217,7 @@ describe('FilterDropdown', () => {
 
     await user.click(screen.getByRole('button', { name: 'Filters' }));
 
-    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
   });
 
   it('shows the default No filter option available when category items is an empty array', async () => {
@@ -257,11 +257,11 @@ describe('FilterDropdown', () => {
 
     await user.click(screen.getByRole('button', { name: 'Filters' }));
 
-    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
     expect(screen.queryByText('No severities')).not.toBeInTheDocument();
   });
 
-  it('shows No results when client-side search filters all items out', async () => {
+  it('announces No results in the existing status region when client-side search finds no matches', async () => {
     const { user } = renderFilterDropdown({
       categories: [
         {
@@ -276,46 +276,71 @@ describe('FilterDropdown', () => {
     });
 
     await user.click(screen.getByRole('button', { name: 'Filters' }));
-    await user.type(screen.getByRole('searchbox'), 'zzz');
+    const status = screen.getByRole('status');
+    const searchbox = screen.getByRole('searchbox');
+    expect(status).toBeEmptyDOMElement();
+    await user.type(searchbox, 'zzz');
 
     expect(screen.queryByRole('checkbox', { name: 'High' })).not.toBeInTheDocument();
-    expect(screen.getByText('No results')).toBeInTheDocument();
+    expect(status).toHaveTextContent('No results');
+    expect(searchbox).toHaveFocus();
     expect(screen.queryByText('No severities')).not.toBeInTheDocument();
 
-    await user.clear(screen.getByRole('searchbox'));
+    await user.clear(searchbox);
 
     expect(screen.getByRole('checkbox', { name: 'High' })).toBeInTheDocument();
-    expect(screen.queryByText('No results')).not.toBeInTheDocument();
+    expect(status).toBeEmptyDOMElement();
   });
 
-  it('shows No results when the server returns no matches for a search', async () => {
+  it('shows loading while an async search resets after returning no matches', async () => {
     const category = {
       emptyContent: 'No severities',
       id: 'severity',
       isSearchable: true,
       label: 'Severity',
+      labelNotFound: 'No matching severities',
       onSearch: jest.fn(),
     };
+    const allItems = [{ label: 'High', value: 'high' }];
+    const emptyItems: typeof allItems = [];
     const { user, rerender } = renderFilterDropdown({
-      categories: [{ ...category, items: [{ label: 'High', value: 'high' }] }],
+      categories: [{ ...category, items: allItems }],
+    });
+    category.onSearch.mockImplementation((query: string) => {
+      rerender(
+        createFilterDropdown({
+          categories: [{ ...category, isLoading: true, items: query ? allItems : emptyItems }],
+        }),
+      );
     });
 
     await user.click(screen.getByRole('button', { name: 'Filters' }));
     await user.type(screen.getByRole('searchbox'), 'zzz');
     expect(category.onSearch).toHaveBeenLastCalledWith('zzz');
 
-    rerender(createFilterDropdown({ categories: [{ ...category, items: undefined }] }));
     expect(screen.getByText('Loading...')).toBeInTheDocument();
-    expect(screen.queryByText('No results')).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'High' })).not.toBeInTheDocument();
+    expect(screen.queryByText('No matching severities')).not.toBeInTheDocument();
 
-    rerender(createFilterDropdown({ categories: [{ ...category, items: [] }] }));
-    expect(screen.getByText('No results')).toBeInTheDocument();
+    rerender(createFilterDropdown({ categories: [{ ...category, items: emptyItems }] }));
+    expect(screen.getByText('No matching severities')).toBeInTheDocument();
+    expect(screen.queryByText('No results')).not.toBeInTheDocument();
     expect(screen.queryByText('No severities')).not.toBeInTheDocument();
 
     await user.clear(screen.getByRole('searchbox'));
 
-    expect(screen.getByText('No severities')).toBeInTheDocument();
-    expect(screen.queryByText('No results')).not.toBeInTheDocument();
+    expect(category.onSearch).toHaveBeenLastCalledWith('');
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    expect(screen.queryByText('No severities')).not.toBeInTheDocument();
+    expect(screen.queryByText('No matching severities')).not.toBeInTheDocument();
+
+    rerender(
+      createFilterDropdown({
+        categories: [{ ...category, isLoading: false, items: allItems }],
+      }),
+    );
+    expect(screen.getByRole('radio', { name: 'High' })).toBeInTheDocument();
+    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
   });
 
   it('shows a selection count badge on a category with pending selections', async () => {
